@@ -32,7 +32,7 @@ useSeo({
           <a class="btn btn--ghost" :href="`tel:${site.phone.href}`">{{ site.phone.label }}</a>
         </div>
       </div>
-      <img class="hero__img" :src="img('labman.webp')" alt="Специалист испытательного центра «Тест Качества»" width="640" height="668" fetchpriority="high" />
+      <img class="hero__img" :src="img('labman-m.webp')" :srcset="`${img('labman-m.webp')} 420w, ${img('labman.webp')} 640w`" sizes="(max-width:899px) 380px, 480px" alt="Специалист испытательного центра «Тест Качества»" width="640" height="668" fetchpriority="high" />
     </div>
     <div class="container"><ul class="trust"><li v-for="t in trust" :key="t">{{ t }}</li></ul></div>
   </section>
