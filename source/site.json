@@ -1,0 +1,476 @@
+{
+  "source": {
+    "wayback_timestamp_primary": "20250306054632",
+    "wayback_home": "https://web.archive.org/web/20250306054632/https://lab-tk.ru/",
+    "live_domain_note": "At capture time live lab-tk.ru was the WordPress site; later the domain may have been misconfigured."
+  },
+  "company": {
+    "brand_name": "Тест Качества",
+    "legal_name": "ООО «Тест Качества»",
+    "short_forms_on_site": [
+      "ИЦ ООО «Тест Качества»",
+      "Независимый Испытательный Центр (ИЦ) ООО «Тест Качества»"
+    ],
+    "tagline": "Независимый испытательный центр",
+    "what_they_do": "Оказывает услуги по проведению лабораторных испытаний продукции на соответствие требованиям безопасности СанПиН, ЕСТ и ТР, по проведению испытаний и обоснованию сроков годности продукции, по разработке и осуществлении программ производственного контроля.",
+    "accreditation": {
+      "body": "Росаккредитация (Федеральная служба по аккредитации)",
+      "certificate": "Аттестат аккредитации испытательной лаборатории (центра) № РОСС RU.0001.21ПГ10",
+      "customs_union_registry_number": "295",
+      "customs_union_registry_name": "Единый реестр органов по сертификации и испытательных лабораторий (центров) Таможенного Союза"
+    },
+    "license_note": "Лицензия на осуществление деятельности, связанной с использованием возбудителей инфекционных заболеваний III-IY групп патогенности (для микробиологических испытаний).",
+    "audience_note_on_site": "Работаем только с юридическими лицами и ИП"
+  },
+  "contacts": {
+    "phones": [
+      "+7 (495) 133-72-54"
+    ],
+    "emails": [
+      "labtk@yandex.ru"
+    ],
+    "address": "111672, г. Москва, ул. Салтыковская, д. 8 пом. 106",
+    "working_hours": "Пн - Пт с 10 до 18:00",
+    "sample_reception_hours": "Пн - Чт с 10:00 до 15:00. Пт - не приемный день",
+    "map": {
+      "address_only": "г. Москва, ул. Салтыковская, д. 8 пом. 106"
+    },
+    "how_to_get_heading_on_site": "Как добраться",
+    "transport_heading_on_site": "Автобусы и Маршрутки:"
+  },
+  "navigation": {
+    "primary": [
+      {
+        "label": "О компании",
+        "url": "https://lab-tk.ru/about/"
+      },
+      {
+        "label": "Услуги",
+        "url": "https://lab-tk.ru/services/",
+        "children": [
+          {
+            "label": "Испытания на ГМО",
+            "url": "https://lab-tk.ru/ispitanie-na-gmo/"
+          },
+          {
+            "label": "Испытания продукции",
+            "url": "https://lab-tk.ru/ispitaniya-produkcii/"
+          },
+          {
+            "label": "Испытания БАД",
+            "url": "https://lab-tk.ru/ispitaniya-bad/"
+          },
+          {
+            "label": "Производственный контроль",
+            "url": "https://lab-tk.ru/proizvodstvennii-kontrol/"
+          },
+          {
+            "label": "Обоснование сроков годности",
+            "url": "https://lab-tk.ru/obosnovanie-srokov-godnosti/"
+          },
+          {
+            "label": "Исследование пищевых продуктов",
+            "url": "https://lab-tk.ru/issledovanie-pischevih-produktov/"
+          },
+          {
+            "label": "Испытания парфюмерно-косметической продукции",
+            "url": "https://lab-tk.ru/ispitaniya-parfyumerno-kosmeticheskoi-produkcii/"
+          },
+          {
+            "label": "Экспертиза кормов, комбикормов и кормовых добавок",
+            "url": "https://lab-tk.ru/ekspertiza-kormov-kombikormov-kormovih-dobavok/"
+          },
+          {
+            "label": "Испытания продукции общепита",
+            "url": "https://lab-tk.ru/ispitaniya-produkcii-obschepita/"
+          },
+          {
+            "label": "Испытания зерна",
+            "url": "https://lab-tk.ru/ispitaniya-zerna/"
+          },
+          {
+            "label": "Сличительные испытания",
+            "url": "https://lab-tk.ru/slichitelnie-ispitaniya/"
+          },
+          {
+            "label": "Отбор образцов (проб) продукции",
+            "url": "https://lab-tk.ru/otbor-obrazcov-prob-produkcii/"
+          }
+        ]
+      },
+      {
+        "label": "Контакты",
+        "url": "https://lab-tk.ru/contacts/"
+      },
+      {
+        "label": "Лицензии и аккредитация",
+        "url": "https://lab-tk.ru/licenzii-akkreditaciya/"
+      }
+    ],
+    "footer_links": [
+      {
+        "label": "О компании",
+        "url": "https://lab-tk.ru/about/"
+      },
+      {
+        "label": "Услуги",
+        "url": "https://lab-tk.ru/services/"
+      },
+      {
+        "label": "Контакты",
+        "url": "https://lab-tk.ru/contacts/"
+      },
+      {
+        "label": "Лицензии и аккредитация",
+        "url": "https://lab-tk.ru/licenzii-akkreditaciya/"
+      },
+      {
+        "label": "Новости",
+        "url": "https://lab-tk.ru/news/"
+      }
+    ]
+  },
+  "departments_listed_on_home": [
+    "Микробиологическая лаборатория",
+    "Аналитическая лаборатория:",
+    "Отдел физико-химических испытаний",
+    "Отдел элементного анализа и радиологии",
+    "Отдел хроматографии"
+  ],
+  "services": [
+    {
+      "name": "Испытания на ГМО",
+      "url": "https://lab-tk.ru/ispitanie-na-gmo/"
+    },
+    {
+      "name": "Испытания продукции",
+      "url": "https://lab-tk.ru/ispitaniya-produkcii/"
+    },
+    {
+      "name": "Испытания БАД",
+      "url": "https://lab-tk.ru/ispitaniya-bad/"
+    },
+    {
+      "name": "Производственный контроль",
+      "url": "https://lab-tk.ru/proizvodstvennii-kontrol/"
+    },
+    {
+      "name": "Обоснование сроков годности",
+      "url": "https://lab-tk.ru/obosnovanie-srokov-godnosti/"
+    },
+    {
+      "name": "Исследование пищевых продуктов",
+      "url": "https://lab-tk.ru/issledovanie-pischevih-produktov/"
+    },
+    {
+      "name": "Испытания парфюмерно-косметической продукции",
+      "url": "https://lab-tk.ru/ispitaniya-parfyumerno-kosmeticheskoi-produkcii/"
+    },
+    {
+      "name": "Экспертиза кормов, комбикормов и кормовых добавок",
+      "url": "https://lab-tk.ru/ekspertiza-kormov-kombikormov-kormovih-dobavok/"
+    },
+    {
+      "name": "Испытания продукции общепита",
+      "url": "https://lab-tk.ru/ispitaniya-produkcii-obschepita/"
+    },
+    {
+      "name": "Испытания зерна",
+      "url": "https://lab-tk.ru/ispitaniya-zerna/"
+    },
+    {
+      "name": "Сличительные испытания",
+      "url": "https://lab-tk.ru/slichitelnie-ispitaniya/"
+    },
+    {
+      "name": "Отбор образцов (проб) продукции",
+      "url": "https://lab-tk.ru/otbor-obrazcov-prob-produkcii/"
+    }
+  ],
+  "prices": "Не отображены публично на страницах снимка; на сайте предлагается форма заявки / «Заказать исследование».",
+  "documents": [
+    {
+      "name": "Заявка.doc",
+      "url": "https://lab-tk.ru/wp-content/uploads/2022/11/Заявка.doc",
+      "local": "images/Заявка.doc"
+    },
+    {
+      "name": "Лицензия-4-патогенности.jpg",
+      "url": "https://lab-tk.ru/wp-content/uploads/2022/11/Лицензия-4-патогенности.jpg",
+      "local": "images/Лицензия-4-патогенности.jpg"
+    }
+  ],
+  "partners_on_home": [
+    {
+      "file": "logo1.jpg",
+      "alt_on_site": "logo1"
+    },
+    {
+      "file": "logo2.jpg",
+      "alt_on_site": "logo2"
+    },
+    {
+      "file": "logo3.jpg",
+      "alt_on_site": "logo3"
+    },
+    {
+      "file": "logo4.jpg",
+      "alt_on_site": "logo4"
+    },
+    {
+      "file": "logo5.jpg",
+      "alt_on_site": "logo5"
+    },
+    {
+      "file": "logo6.jpg",
+      "alt_on_site": "logo6"
+    },
+    {
+      "file": "logo7.jpg",
+      "alt_on_site": "logo7"
+    },
+    {
+      "file": "logo9.jpg",
+      "alt_on_site": "logo9"
+    },
+    {
+      "file": "logo10.jpg",
+      "alt_on_site": "logo10"
+    },
+    {
+      "file": "logo11.jpg",
+      "alt_on_site": ""
+    }
+  ],
+  "news": [
+    {
+      "slug": "news1",
+      "date": "15.09.2022",
+      "title": "Утверждены новые правила оценки соответствия испытательных лабораторий принципам надлежащей лабораторной практики",
+      "url": "https://lab-tk.ru/news1/"
+    },
+    {
+      "slug": "news2",
+      "date": "15.09.2022",
+      "title": "О новом изображении знака аккредитации",
+      "url": "https://lab-tk.ru/news2/"
+    },
+    {
+      "slug": "news3",
+      "date": "15.09.2022",
+      "title": "Утверждены методические рекомендации по выдаче бланков сертификатов соответствия",
+      "url": "https://lab-tk.ru/news3/"
+    }
+  ],
+  "forms": [
+    {
+      "where": "home/popup/contacts-like lead forms (Elementor)",
+      "fields_visible": [
+        "Имя",
+        "Телефон",
+        "Email (group present)",
+        "consent checkbox text about personal data"
+      ],
+      "note": "Hidden tokens/honeypot fields omitted from this inventory"
+    }
+  ],
+  "pages_inventory": [
+    {
+      "slug": "home",
+      "original_url": "https://lab-tk.ru/",
+      "archive_url": "https://web.archive.org/web/20250306054632id_/https://lab-tk.ru/",
+      "timestamp": "20250306054632",
+      "status": 200,
+      "ok": true,
+      "title": "Тест Качества - Независимый испытательный центр"
+    },
+    {
+      "slug": "about",
+      "original_url": "https://lab-tk.ru/about/",
+      "archive_url": "https://web.archive.org/web/20250306054632id_/https://lab-tk.ru/about/",
+      "timestamp": "20250306054632",
+      "status": 200,
+      "ok": true,
+      "title": "Независимый Испытательный Центр «Тест Качества»"
+    },
+    {
+      "slug": "contacts",
+      "original_url": "https://lab-tk.ru/contacts/",
+      "archive_url": "https://web.archive.org/web/20250306054632id_/https://lab-tk.ru/contacts/",
+      "timestamp": "20250306054632",
+      "status": 200,
+      "ok": true,
+      "title": "ИЦ ООО «Тест Качества» - Контакты"
+    },
+    {
+      "slug": "ekspertiza-kormov-kombikormov-kormovih-dobavok",
+      "original_url": "https://lab-tk.ru/ekspertiza-kormov-kombikormov-kormovih-dobavok/",
+      "archive_url": "https://web.archive.org/web/20250306054632id_/https://lab-tk.ru/ekspertiza-kormov-kombikormov-kormovih-dobavok/",
+      "timestamp": "20250306054632",
+      "status": 200,
+      "ok": true,
+      "title": "Экспертиза кормов, комбикормов и добавок - ИЦ Тест Качества"
+    },
+    {
+      "slug": "ispitanie-na-gmo",
+      "original_url": "https://lab-tk.ru/ispitanie-na-gmo/",
+      "archive_url": "https://web.archive.org/web/20250306054632id_/https://lab-tk.ru/ispitanie-na-gmo/",
+      "timestamp": "20250306054632",
+      "status": 200,
+      "ok": true,
+      "title": "Испытания продукции на ГМО - ИЦ ООО «Тест Качества»"
+    },
+    {
+      "slug": "ispitaniya-bad",
+      "original_url": "https://lab-tk.ru/ispitaniya-bad/",
+      "archive_url": "https://web.archive.org/web/20250306054632id_/https://lab-tk.ru/ispitaniya-bad/",
+      "timestamp": "20250306054632",
+      "status": 200,
+      "ok": true,
+      "title": "Испытания БАД - ИЦ ООО «Тест Качества»"
+    },
+    {
+      "slug": "ispitaniya-parfyumerno-kosmeticheskoi-produkcii",
+      "original_url": "https://lab-tk.ru/ispitaniya-parfyumerno-kosmeticheskoi-produkcii/",
+      "archive_url": "https://web.archive.org/web/20250306054632id_/https://lab-tk.ru/ispitaniya-parfyumerno-kosmeticheskoi-produkcii/",
+      "timestamp": "20250306054632",
+      "status": 200,
+      "ok": true,
+      "title": "Испытания парфюмерной продукции - ИЦ «Тест Качества»"
+    },
+    {
+      "slug": "ispitaniya-produkcii-obschepita",
+      "original_url": "https://lab-tk.ru/ispitaniya-produkcii-obschepita/",
+      "archive_url": "https://web.archive.org/web/20250306054632id_/https://lab-tk.ru/ispitaniya-produkcii-obschepita/",
+      "timestamp": "20250306054632",
+      "status": 200,
+      "ok": true,
+      "title": "Испытания продукции общепита - ИЦ ООО «Тест Качества»"
+    },
+    {
+      "slug": "ispitaniya-produkcii",
+      "original_url": "https://lab-tk.ru/ispitaniya-produkcii/",
+      "archive_url": "https://web.archive.org/web/20250306054632id_/https://lab-tk.ru/ispitaniya-produkcii/",
+      "timestamp": "20250306054632",
+      "status": 200,
+      "ok": true,
+      "title": "Испытания продукции - ИЦ ООО «Тест Качества»"
+    },
+    {
+      "slug": "ispitaniya-zerna",
+      "original_url": "https://lab-tk.ru/ispitaniya-zerna/",
+      "archive_url": "https://web.archive.org/web/20250306054632id_/https://lab-tk.ru/ispitaniya-zerna/",
+      "timestamp": "20250306054632",
+      "status": 200,
+      "ok": true,
+      "title": "Испытания зерна - ИЦ ООО «Тест Качества»"
+    },
+    {
+      "slug": "issledovanie-pischevih-produktov",
+      "original_url": "https://lab-tk.ru/issledovanie-pischevih-produktov/",
+      "archive_url": "https://web.archive.org/web/20250306054632id_/https://lab-tk.ru/issledovanie-pischevih-produktov/",
+      "timestamp": "20250306054632",
+      "status": 200,
+      "ok": true,
+      "title": "Исследование пищевых продуктов - ИЦ ООО «Тест Качества»"
+    },
+    {
+      "slug": "licenzii-akkreditaciya",
+      "original_url": "https://lab-tk.ru/licenzii-akkreditaciya/",
+      "archive_url": "https://web.archive.org/web/20250306054632id_/https://lab-tk.ru/licenzii-akkreditaciya/",
+      "timestamp": "20250306054632",
+      "status": 200,
+      "ok": true,
+      "title": "ИЦ ООО «Тест Качества» - Лицензии и аккредитация"
+    },
+    {
+      "slug": "news",
+      "original_url": "https://lab-tk.ru/news/",
+      "archive_url": "https://web.archive.org/web/20250306054632id_/https://lab-tk.ru/news/",
+      "timestamp": "20250306054632",
+      "status": 200,
+      "ok": true,
+      "title": "Новости - Тест Качества"
+    },
+    {
+      "slug": "news1",
+      "original_url": "https://lab-tk.ru/news1/",
+      "archive_url": "https://web.archive.org/web/20250306054632id_/https://lab-tk.ru/news1/",
+      "timestamp": "20250306054632",
+      "status": 200,
+      "ok": true,
+      "title": "Утверждены новые правила оценки соответствия испытательных лабораторий принципам надлежащей лабораторной практики - Тест Качества"
+    },
+    {
+      "slug": "news2",
+      "original_url": "https://lab-tk.ru/news2/",
+      "archive_url": "https://web.archive.org/web/20250306054632id_/https://lab-tk.ru/news2/",
+      "timestamp": "20250306054632",
+      "status": 200,
+      "ok": true,
+      "title": "О новом изображении знака аккредитации - Тест Качества"
+    },
+    {
+      "slug": "news3",
+      "original_url": "https://lab-tk.ru/news3/",
+      "archive_url": "https://web.archive.org/web/20250306054632id_/https://lab-tk.ru/news3/",
+      "timestamp": "20250306054632",
+      "status": 200,
+      "ok": true,
+      "title": "Утверждены методические рекомендации по выдаче бланков сертификатов соответствия - Тест Качества"
+    },
+    {
+      "slug": "obosnovanie-srokov-godnosti",
+      "original_url": "https://lab-tk.ru/obosnovanie-srokov-godnosti/",
+      "archive_url": "https://web.archive.org/web/20250306054632id_/https://lab-tk.ru/obosnovanie-srokov-godnosti/",
+      "timestamp": "20250306054632",
+      "status": 200,
+      "ok": true,
+      "title": "Обоснование сроков годности - ИЦ ООО «Тест Качества»"
+    },
+    {
+      "slug": "otbor-obrazcov-prob-produkcii",
+      "original_url": "https://lab-tk.ru/otbor-obrazcov-prob-produkcii/",
+      "archive_url": "https://web.archive.org/web/20250306054632id_/https://lab-tk.ru/otbor-obrazcov-prob-produkcii/",
+      "timestamp": "20250306054632",
+      "status": 200,
+      "ok": true,
+      "title": "Отбор образцов (проб) продукции - ИЦ ООО «Тест Качества»"
+    },
+    {
+      "slug": "proizvodstvennii-kontrol",
+      "original_url": "https://lab-tk.ru/proizvodstvennii-kontrol/",
+      "archive_url": "https://web.archive.org/web/20250306054632id_/https://lab-tk.ru/proizvodstvennii-kontrol/",
+      "timestamp": "20250306054632",
+      "status": 200,
+      "ok": true,
+      "title": "Производственный контроль - ИЦ ООО «Тест Качества»"
+    },
+    {
+      "slug": "services",
+      "original_url": "https://lab-tk.ru/services/",
+      "archive_url": "https://web.archive.org/web/20250306054632id_/https://lab-tk.ru/services/",
+      "timestamp": "20250306054632",
+      "status": 200,
+      "ok": true,
+      "title": "Независимый испытательный центр «Тест Качества» - Услуги"
+    },
+    {
+      "slug": "slichitelnie-ispitaniya",
+      "original_url": "https://lab-tk.ru/slichitelnie-ispitaniya/",
+      "archive_url": "https://web.archive.org/web/20250306054632id_/https://lab-tk.ru/slichitelnie-ispitaniya/",
+      "timestamp": "20250306054632",
+      "status": 200,
+      "ok": true,
+      "title": "Сличительные испытания - ИЦ ООО «Тест Качества»"
+    }
+  ],
+  "not_found_on_site": [
+    "ИНН",
+    "ОГРН",
+    "КПП",
+    "public price list with amounts",
+    "named team members",
+    "direct WhatsApp/Telegram/VK profile links in chrome (share SDK configs exist in scripts but are not contact channels)"
+  ]
+}
