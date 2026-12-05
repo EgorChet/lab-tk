@@ -1,0 +1,45 @@
+<script setup>
+import { ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
+import { site, services, extraServices, img } from '../data/site.js'
+
+const route = useRoute()
+const open = ref(false)
+watch(() => route.fullPath, () => (open.value = false))
+const nav = [
+  { to: '/about', label: 'О компании' },
+  { to: '/licenzii-akkreditaciya', label: 'Лицензии и аккредитация' },
+  { to: '/news', label: 'Новости' },
+  { to: '/contacts', label: 'Контакты' },
+]
+</script>
+
+<template>
+  <header class="hd" :class="{ 'is-open': open }">
+    <div class="container hd__in">
+      <router-link to="/" class="hd__logo" aria-label="Тест Качества — на главную"><img :src="img('logo.webp')" alt="Тест Качества — независимый испытательный центр" width="154" height="59" /></router-link>
+      <nav class="hd__nav" aria-label="Основное меню">
+        <div class="hd__drop">
+          <router-link to="/services" class="hd__link">Услуги <svg width="10" height="6" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" /></svg></router-link>
+          <div class="hd__menu">
+            <router-link v-for="s in services" :key="s.slug" :to="`/${s.slug}`">{{ s.name }}</router-link>
+            <router-link v-for="s in extraServices" :key="s.slug" :to="`/${s.slug}`">{{ s.name }}</router-link>
+          </div>
+        </div>
+        <router-link v-for="n in nav" :key="n.to" :to="n.to" class="hd__link">{{ n.label }}</router-link>
+      </nav>
+      <div class="hd__cta">
+        <a class="hd__phone" :href="`tel:${site.phone.href}`">{{ site.phone.label }}</a>
+        <router-link class="btn btn--sm js-primary-cta" :to="{ hash: '#zakaz' }">Заказать исследование</router-link>
+      </div>
+      <button class="hd__burger" type="button" :aria-expanded="open" aria-label="Меню" @click="open = !open"><i /><i /><i /></button>
+    </div>
+    <div v-if="open" class="hd__panel">
+      <router-link to="/services" class="hd__p-h">Услуги</router-link>
+      <router-link v-for="s in services" :key="s.slug" :to="`/${s.slug}`" class="hd__p-s">{{ s.name }}</router-link>
+      <router-link v-for="n in nav" :key="n.to" :to="n.to" class="hd__p-h">{{ n.label }}</router-link>
+      <a class="hd__phone hd__phone--m" :href="`tel:${site.phone.href}`">{{ site.phone.label }}</a>
+      <router-link class="btn" :to="{ hash: '#zakaz' }">Заказать исследование</router-link>
+    </div>
+  </header>
+</template>

@@ -1,0 +1,79 @@
+<script setup>
+import ServiceGrid from '../components/ServiceGrid.vue'
+import CtaBand from '../components/CtaBand.vue'
+import { useSeo } from '../composables/useSeo.js'
+import { getPage, plain } from '../lib/content.js'
+import { site, img, facts, why, partners } from '../data/site.js'
+
+const page = getPage('home')
+const i = page.blocks.findIndex((b) => b.t === 'h2' && b.text === 'О компании')
+const aboutP = page.blocks.slice(i + 1).filter((b) => b.t === 'p').slice(0, 2)
+const news = ['news1', 'news2', 'news3'].map((s) => ({ slug: s, title: getPage(s).h1 }))
+const fmt = (n) => n.toLocaleString('ru-RU').replace(/ /g, ' ')
+const trust = [site.accreditation, site.registry, 'Лицензия на работу с возбудителями инфекций III–IV групп', 'Только юрлица и ИП']
+
+useSeo({
+  title: page.h1,
+  description: site.description,
+  path: '/',
+  ld: [{ '@context': 'https://schema.org', '@type': 'WebSite', url: (import.meta.env.VITE_SITE_URL || 'https://lab-tk.ru') + '/', name: site.name, inLanguage: 'ru' }],
+})
+</script>
+
+<template>
+  <section class="hero">
+    <div class="container hero__in">
+      <div class="hero__t">
+        <p class="eyebrow">Независимый испытательный центр · Москва</p>
+        <h1>Лабораторные испытания продукции для декларирования, сертификации и регистрации</h1>
+        <p class="hero__lead">Пищевая продукция, БАД, зерно, корма, косметика, ГМО, сроки годности и производственный контроль. Аккредитация Росаккредитации, включены в реестр лабораторий Таможенного союза.</p>
+        <div class="hero__cta">
+          <router-link class="btn js-primary-cta" :to="{ hash: '#zakaz' }">Заказать исследование</router-link>
+          <a class="btn btn--ghost" :href="`tel:${site.phone.href}`">{{ site.phone.label }}</a>
+        </div>
+      </div>
+      <img class="hero__img" :src="img('labman.webp')" alt="Специалист испытательного центра «Тест Качества»" width="640" height="668" fetchpriority="high" />
+    </div>
+    <div class="container"><ul class="trust"><li v-for="t in trust" :key="t">{{ t }}</li></ul></div>
+  </section>
+
+  <section class="sec">
+    <div class="container">
+      <h2 class="h2c">Направления нашей работы</h2>
+      <ServiceGrid />
+    </div>
+  </section>
+
+  <section class="sec sec--soft">
+    <div class="container">
+      <div class="facts"><div v-for="f in facts" :key="f.label" class="fact" v-reveal><small>{{ f.pre }}</small><b>{{ f.plain ? f.value : fmt(f.value) }}{{ f.suffix }}</b><span>{{ f.label }}</span></div></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="container about">
+      <div>
+        <h2>О компании</h2>
+        <p v-for="(p, k) in aboutP" :key="k" v-html="p.html" />
+        <router-link class="btn btn--ghost" to="/about">Подробнее о центре</router-link>
+      </div>
+      <ul class="why why--col"><li v-for="w in why" :key="w">{{ w }}</li></ul>
+    </div>
+  </section>
+
+  <section class="sec sec--soft">
+    <div class="container">
+      <h2 class="h2c">Нам доверяют</h2>
+      <div class="partners"><img v-for="[id, name] in partners" :key="id" :src="img(`partner-${id}.webp`)" :alt="name" width="300" height="200" loading="lazy" /></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="container">
+      <div class="row-h"><h2>Новости</h2><router-link to="/news">Все новости →</router-link></div>
+      <div class="ngrid"><router-link v-for="n in news" :key="n.slug" :to="`/${n.slug}`" class="ncard"><h3>{{ n.title }}</h3><span class="scard__more">Читать →</span></router-link></div>
+    </div>
+  </section>
+
+  <CtaBand source="home" />
+</template>

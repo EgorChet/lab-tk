@@ -1,0 +1,6 @@
+node_modules/
+dist/
+.vite-ssg-temp/
+_audit/raw/
+.DS_Store
+.env
