@@ -1,6 +1,7 @@
 <script setup>
 import SiteHeader from './components/SiteHeader.vue'
 import SiteFooter from './components/SiteFooter.vue'
+import AppUpdateBanner from './components/AppUpdateBanner.vue'
 </script>
 
 <template>
@@ -8,4 +9,5 @@ import SiteFooter from './components/SiteFooter.vue'
   <SiteHeader />
   <main id="main"><router-view /></main>
   <SiteFooter />
+  <AppUpdateBanner />
 </template>
