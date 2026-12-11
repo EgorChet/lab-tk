@@ -6,7 +6,7 @@ const abs = (path) => `${SITE_URL}${path === '/' ? '/' : path.replace(/\/?$/, '/
 export function organizationLd() {
   return {
     '@context': 'https://schema.org',
-    '@type': 'Organization',
+    '@type': ['Organization', 'LocalBusiness'],
     '@id': `${SITE_URL}/#org`,
     name: site.name,
     legalName: site.legalName,
@@ -17,7 +17,7 @@ export function organizationLd() {
     telephone: site.phone.href,
     email: site.email,
     address: { '@type': 'PostalAddress', streetAddress: site.address.street, addressLocality: site.address.locality, addressRegion: site.address.region, postalCode: site.address.postalCode, addressCountry: site.address.country },
-    openingHours: 'Mo-Fr 10:00-18:00',
+    openingHoursSpecification: [{ '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '10:00', closes: '18:00' }],
   }
 }
 
