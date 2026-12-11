@@ -56,7 +56,7 @@ h1{font-size:clamp(28px,5.4vw,52px)}h2{font-size:clamp(24px,3.6vw,36px)}h3{font-
 .cta__form{background:#fff;color:var(--ink2);border-radius:var(--r);padding:22px}
 .lead{display:grid;gap:12px}.lead label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--mut)}.lead__grid{display:grid;gap:12px}@media(min-width:600px){.lead__grid{grid-template-columns:1fr 1fr}.lead__wide{grid-column:1/-1}}
 .lead input[type=text],.lead input[type=tel],.lead input[type=email],.lead textarea{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1px solid #c9d6e6;border-radius:10px;color:var(--ink);background:#fff}.lead input:focus,.lead textarea:focus{outline:2px solid var(--blue);border-color:var(--blue)}
-.lead__consent{display:flex!important;grid-template-columns:none;gap:10px;align-items:flex-start;font-weight:400!important}.lead__consent input{margin-top:4px;width:18px;height:18px}.hp{position:absolute;left:-9999px;opacity:0}.lead__err{color:#c0392b;margin:0;font-size:14px}
+.lead__consent a{color:var(--blue2,#0B6FA8)!important;text-decoration:underline}.lead__consent{display:flex!important;grid-template-columns:none;gap:10px;align-items:flex-start;font-weight:400!important}.lead__consent input{margin-top:4px;width:18px;height:18px}.hp{position:absolute;left:-9999px;opacity:0}.lead__err{color:#c0392b;margin:0;font-size:14px}
 /* footer */
 .ft{background:#12284a;color:#b7c6dc;padding:44px 0 0;font-size:14px}.ft a{color:#cfe0f5;display:block;padding:3px 0}.ft h3{color:#fff;font-size:15px}.ft__grid{display:grid;gap:28px}@media(min-width:860px){.ft__grid{grid-template-columns:1.3fr 1fr 1fr 1.2fr}}.ft__logo{filter:brightness(0) invert(1);width:130px;margin-bottom:12px}.ft__t{margin:8px 0 0}.ft__bot{margin-top:32px;padding:16px 0 24px;border-top:1px solid #2a4570;font-size:13px}
 /* reveal */
@@ -65,3 +65,4 @@ h1{font-size:clamp(28px,5.4vw,52px)}h2{font-size:clamp(24px,3.6vw,36px)}h3{font-
 
 .warn{background:#fff6e5;border-block:1px solid #f0d9a8;color:#5a4300;font-size:15px;padding:12px 0}.warn b{color:#7a4b00}.warn a{font-weight:700;color:#7a4b00;text-decoration:underline}
 .ft__bot a{color:#cfe0f5;display:inline;margin-left:8px}
+.ft__bot a{display:inline!important;text-decoration:underline}
