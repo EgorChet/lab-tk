@@ -33,7 +33,7 @@ useSeo({
     <div class="container doc">
       <article><Prose :blocks="blocks" /></article>
       <aside v-if="svc" class="doc__side">
-        <img :src="img(svc.img)" :alt="svc.name" width="600" height="400" loading="lazy" />
+        <img v-if="svc.img" :src="img(svc.img)" :alt="svc.name" width="600" height="400" loading="lazy" />
         <h3>Другие услуги</h3>
         <router-link v-for="s in others" :key="s.slug" :to="`/${s.slug}`">{{ s.name }}</router-link>
         <router-link to="/services">Все услуги →</router-link>

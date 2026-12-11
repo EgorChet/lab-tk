@@ -21,9 +21,24 @@ export function organizationLd() {
   }
 }
 
+
+const clampTitle = (t, bare) => {
+  if (t.length <= 65) return t
+  const b = bare || t
+  if (b.length <= 65) return b
+  return b.slice(0, 62).replace(/\s+\S*$/, '') + '…'
+}
+const clampDesc = (d, name) => {
+  d = (d || '').trim()
+  if (d.length > 160) return d.slice(0, 157).replace(/\s+\S*$/, '') + '…'
+  if (d.length < 50 && name) return `${d.replace(/[.\s]+$/, '')}. ${name}.`
+  return d
+}
+
 export function useSeo({ title, description, path = '/', image = 'og-cover.webp', noindex = false, crumbs = [], ld = [], type = 'website' }) {
   const isHome = path === '/'
-  const fullTitle = isHome ? title : `${title} — ${site.name}`
+  const fullTitle0 = isHome ? title : `${title} — ${site.name}`
+  const fullTitle = clampTitle(fullTitle0, title)
   const url = abs(path)
   const og = image.startsWith('http') ? image : `${SITE_URL}/img/${image}`
   const graph = [organizationLd(), ...ld]
@@ -38,13 +53,13 @@ export function useSeo({ title, description, path = '/', image = 'og-cover.webp'
     title: fullTitle,
     htmlAttrs: { lang: 'ru' },
     meta: [
-      { name: 'description', content: description },
+      { name: 'description', content: clampDesc(description, site.name) },
       { name: 'robots', content: noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large' },
       { property: 'og:type', content: type },
       { property: 'og:locale', content: 'ru_RU' },
       { property: 'og:site_name', content: site.name },
       { property: 'og:title', content: fullTitle },
-      { property: 'og:description', content: description },
+      { property: 'og:description', content: clampDesc(description, site.name) },
       { property: 'og:url', content: url },
       { property: 'og:image', content: og },
       { name: 'twitter:card', content: 'summary_large_image' },
