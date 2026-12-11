@@ -31,6 +31,6 @@ import { site, services, img } from '../data/site.js'
         <span class="ft__t">{{ site.hours }}<br />Приём образцов: {{ site.samplesHours }}</span>
       </div>
     </div>
-    <div class="container ft__bot">© {{ new Date().getFullYear() }} {{ site.legalName }}. Работаем только с юридическими лицами и ИП.</div>
+    <div class="container ft__bot">© {{ new Date().getFullYear() }} {{ site.legalName }}. Работаем только с юридическими лицами и ИП. <router-link to="/privacy-policy">Политика конфиденциальности</router-link></div>
   </footer>
 </template>

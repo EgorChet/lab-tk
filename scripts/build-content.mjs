@@ -80,5 +80,8 @@ for (const f of readdirSync(DIR).filter((f) => f.endsWith('.md'))) {
     desc: front(t, 'meta_description') || '', date: out_date[slug] || '', blocks,
   }
 }
+// страницы, появившиеся на живом сайте после архивной копии (мошенники, политика конфиденциальности)
+import { existsSync } from 'node:fs'
+if (existsSync('scripts/extra-pages.json')) Object.assign(out, JSON.parse(readFileSync('scripts/extra-pages.json', 'utf8')))
 writeFileSync('src/data/pages.json', JSON.stringify(out, null, 1))
 console.log('pages:', Object.keys(out).length, 'blocks:', Object.values(out).reduce((n, p) => n + p.blocks.length, 0))

@@ -10,7 +10,7 @@ import { services, extraServices, img } from '../data/site.js'
 const props = defineProps({ slug: { type: String, required: true } })
 const page = computed(() => getPage(props.slug))
 const svc = computed(() => [...services, ...extraServices].find((s) => s.slug === props.slug))
-const isNews = computed(() => /^news\d/.test(props.slug))
+const isNews = computed(() => /^news\d|^beware-scammers$/.test(props.slug))
 const blocks = computed(() => clean(page.value.blocks))
 const crumbs = computed(() => (isNews.value ? [{ name: 'Новости', to: '/news' }] : svc.value ? [{ name: 'Услуги', to: '/services' }] : []))
 const lead = computed(() => (isNews.value ? '' : page.value.desc))

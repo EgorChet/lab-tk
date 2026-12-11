@@ -4,7 +4,7 @@ import CtaBand from '../components/CtaBand.vue'
 import { useSeo } from '../composables/useSeo.js'
 import { getPage, plain } from '../lib/content.js'
 const page = getPage('news')
-const items = ['news1', 'news2', 'news3'].map((slug) => {
+const items = ['beware-scammers', 'news1', 'news2', 'news3'].map((slug) => {
   const p = getPage(slug)
   const first = p.blocks.find((b) => b.t === 'p')
   return { slug, title: p.h1, text: plain(first?.html || '').slice(0, 220) }

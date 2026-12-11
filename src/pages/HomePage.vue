@@ -8,7 +8,7 @@ import { site, img, facts, why, partners } from '../data/site.js'
 const page = getPage('home')
 const i = page.blocks.findIndex((b) => b.t === 'h2' && b.text === 'О компании')
 const aboutP = page.blocks.slice(i + 1).filter((b) => b.t === 'p').slice(0, 2)
-const news = ['news1', 'news2', 'news3'].map((s) => ({ slug: s, title: getPage(s).h1 }))
+const news = ['beware-scammers', 'news1', 'news2'].map((s) => ({ slug: s, title: getPage(s).h1 }))
 const fmt = (n) => n.toLocaleString('ru-RU').replace(/ /g, ' ')
 const trust = [site.accreditation, site.registry, 'Лицензия на работу с возбудителями инфекций III–IV групп', 'Только юрлица и ИП']
 
@@ -36,6 +36,8 @@ useSeo({
     </div>
     <div class="container"><ul class="trust"><li v-for="t in trust" :key="t">{{ t }}</li></ul></div>
   </section>
+
+  <section class="warn"><div class="container"><b>Остерегайтесь мошенников!</b> Наш единственный официальный адрес: {{ site.addressLine.replace('111672, ', '') }}. Других филиалов и представителей нет. <router-link to="/beware-scammers">Подробнее</router-link></div></section>
 
   <section class="sec">
     <div class="container">

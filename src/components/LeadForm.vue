@@ -42,7 +42,7 @@ async function submit() {
       <label class="lead__wide"><span>Email</span><input v-model="email" type="email" autocomplete="email" placeholder="name@company.ru" /></label>
     </div>
     <label><span>Сообщение</span><textarea v-model="message" rows="3" placeholder="Что нужно исследовать, какая продукция" /></label>
-    <label class="lead__consent"><input v-model="agree" type="checkbox" required /><span>Даю согласие на обработку персональных данных</span></label>
+    <label class="lead__consent"><input v-model="agree" type="checkbox" required /><span>Даю согласие на обработку персональных данных в соответствии с <router-link to="/privacy-policy">политикой конфиденциальности</router-link></span></label>
     <input v-model="hp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
     <button class="btn js-primary-cta" type="submit" :disabled="state === 'sending'">Оставить заявку</button>
     <p v-if="state === 'error'" class="lead__err" role="alert">Укажите телефон или email и подтвердите согласие.</p>
