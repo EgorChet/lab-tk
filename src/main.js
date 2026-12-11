@@ -2,7 +2,9 @@ import { ViteSSG } from 'vite-ssg'
 import { initAnalytics } from './lib/analytics.js'
 import App from './App.vue'
 import pages from './data/pages.json'
+import './styles/tokens.css'
 import './styles/main.css'
+import './styles/ds.css'
 
 const custom = {
   about: () => import('./pages/AboutPage.vue'),
