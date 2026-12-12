@@ -6,6 +6,7 @@ import { site, services, extraServices, img } from '../data/site.js'
 const route = useRoute()
 const open = ref(false)
 watch(() => route.fullPath, () => (open.value = false))
+watch(open, (v) => { if (typeof document !== 'undefined') { document.body.style.overflow = v ? 'hidden' : ''; document.documentElement.style.overflow = v ? 'hidden' : '' } })
 const nav = [
   { to: '/about', label: 'О компании' },
   { to: '/licenzii-akkreditaciya', label: 'Лицензии и аккредитация' },
