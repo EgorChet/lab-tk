@@ -2,8 +2,8 @@
 import ServiceGrid from '../components/ServiceGrid.vue'
 import CtaBand from '../components/CtaBand.vue'
 import { useSeo } from '../composables/useSeo.js'
-import { getPage, plain } from '../lib/content.js'
-import { site, img, facts, why, partners } from '../data/site.js'
+import { getPage } from '../lib/content.js'
+import { site, img, facts, why, partners, services, extraServices } from '../data/site.js'
 
 const page = getPage('home')
 const i = page.blocks.findIndex((b) => b.t === 'h2' && b.text === 'О компании')
@@ -42,7 +42,7 @@ useSeo({
   <section class="sec">
     <div class="container">
       <h2 class="h2c">Направления нашей работы</h2>
-      <ServiceGrid />
+      <ServiceGrid :items="[...services, ...extraServices]" />
     </div>
   </section>
 

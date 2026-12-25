@@ -33,7 +33,7 @@ export const services = [
   { slug: 'ispitaniya-zerna', name: 'Испытания зерна', text: 'Спектр испытаний для определения соответствия зерна установленным нормам', img: 's-zerno.webp' },
   { slug: 'slichitelnie-ispitaniya', name: 'Сличительные испытания', text: 'Проведение и оценка качества испытаний одинаковых объектов по одним и тем же показателям', img: 's-slichitelnye.webp' },
 ]
-export const extraServices = [{ slug: 'otbor-obrazcov-prob-produkcii', name: 'Отбор образцов (проб) продукции' }]
+export const extraServices = [{ slug: 'otbor-obrazcov-prob-produkcii', name: 'Отбор образцов (проб) продукции', text: 'Отбор и доставка образцов продукции в испытательный центр', img: 'about.webp' }]
 
 // Цифры — из счётчиков главной страницы старого сайта (значения data-to-value).
 export const facts = [

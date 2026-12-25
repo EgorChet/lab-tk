@@ -1,5 +1,6 @@
 import { ViteSSG } from 'vite-ssg'
 import { initAnalytics } from './lib/analytics.js'
+import { goToAnchor } from './lib/anchor.js'
 import App from './App.vue'
 import pages from './data/pages.json'
 import './styles/tokens.css'
@@ -20,8 +21,8 @@ for (const slug of Object.keys(pages)) {
   if (slug === 'home') continue
   routes.push(custom[slug] ? { path: `/${slug}`, component: custom[slug] } : { path: `/${slug}`, component: Doc, props: { slug } })
 }
-routes.push({ path: '/thanks', component: () => import('./pages/ThanksPage.vue'), meta: { noindex: true } })
-routes.push({ path: '/:pathMatch(.*)*', component: () => import('./pages/NotFoundPage.vue') })
+routes.push({ path: '/thanks', component: () => import('./pages/ThanksPage.vue'), meta: { noindex: true, noForm: true } })
+routes.push({ path: '/:pathMatch(.*)*', component: () => import('./pages/NotFoundPage.vue'), meta: { noForm: true } })
 
 const reveal = {
   mounted(el, binding) {
@@ -44,7 +45,8 @@ export const createApp = ViteSSG(
     base: import.meta.env.BASE_URL,
     scrollBehavior(to, from, saved) {
       if (saved) return saved
-      if (to.hash) return { el: to.hash, top: 84, behavior: 'smooth' }
+      if (to.path === from.path && !to.hash) return false // смена фильтра в адресе не прокручивает страницу
+      if (to.hash) { goToAnchor(to.hash); return false }
       return { top: 0 }
     },
   },

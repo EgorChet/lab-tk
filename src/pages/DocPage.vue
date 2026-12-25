@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import PageHero from '../components/PageHero.vue'
 import Prose from '../components/Prose.vue'
+import PageToc from '../components/PageToc.vue'
 import CtaBand from '../components/CtaBand.vue'
 import { useSeo } from '../composables/useSeo.js'
 import { getPage, clean, plain } from '../lib/content.js'
@@ -13,7 +14,9 @@ const svc = computed(() => [...services, ...extraServices].find((s) => s.slug ==
 const isNews = computed(() => /^news\d|^beware-scammers$/.test(props.slug))
 const blocks = computed(() => clean(page.value.blocks))
 const crumbs = computed(() => (isNews.value ? [{ name: 'Новости', to: '/news' }] : svc.value ? [{ name: 'Услуги', to: '/services' }] : []))
-const lead = computed(() => (isNews.value ? '' : page.value.desc))
+const lead = computed(() => (isNews.value || page.value.ownDesc ? '' : page.value.desc))
+// оглавление — только там, где страница действительно длинная
+const toc = computed(() => { const h = blocks.value.filter((b) => b.t === 'h2'); return h.length >= 4 ? h : [] })
 const others = computed(() => services.filter((s) => s.slug !== props.slug).slice(0, 4))
 
 useSeo({
@@ -31,12 +34,18 @@ useSeo({
   <PageHero :title="page.h1" :lead="lead" :crumbs="crumbs" />
   <section class="sec">
     <div class="container doc">
+      <PageToc v-if="toc.length" :items="toc" />
       <article><Prose :blocks="blocks" /></article>
-      <aside v-if="svc" class="doc__side">
-        <img v-if="svc.img" :src="img(svc.img)" :alt="svc.name" width="600" height="400" loading="lazy" />
-        <h3>Другие услуги</h3>
-        <router-link v-for="s in others" :key="s.slug" :to="`/${s.slug}`">{{ s.name }}</router-link>
-        <router-link to="/services">Все услуги →</router-link>
+      <aside v-if="svc || toc.length" class="doc__side">
+        <img v-if="svc?.img" :src="img(svc.img)" :alt="svc.name" width="600" height="400" loading="lazy" />
+        <div class="doc__stick">
+          <PageToc v-if="toc.length" side :items="toc" />
+          <template v-if="svc">
+            <h3>Другие услуги</h3>
+            <router-link v-for="s in others" :key="s.slug" :to="`/${s.slug}`">{{ s.name }}</router-link>
+            <router-link to="/services">Все услуги →</router-link>
+          </template>
+        </div>
       </aside>
     </div>
   </section>

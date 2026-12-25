@@ -5,13 +5,15 @@ import { join } from 'node:path'
 
 const DIR = 'source/pages'
 const decode = (s) => s.replace(/&amp;#(\d+);/g, '&#$1;').replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n)).replace(/&hellip;/g, '…').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&laquo;/g, '«').replace(/&raquo;/g, '»').replace(/&ndash;/g, '–').replace(/&mdash;/g, '—').replace(/\s+/g, ' ').trim()
+// только пробелы вокруг знаков и мягкие переносы из старой вёрстки — слова не меняются
+const tidy = (s) => s.replace(/\u00ad/g, '').replace(/([^\s–—-]) +([.,;:])(?=\s|$|[А-ЯЁ])/g, '$1$2').replace(/\( +/g, '(')
 const rel = (u) => u.replace(/^https?:\/\/lab-tk\.ru/, '') || '/'
 const front = (t, k) => { const m = t.match(new RegExp(`^- ${k}: (.*)$`, 'm')); const v = m && m[1].trim(); return v && !v.startsWith('[MISSING') ? v : '' }
 
 // «текст (url)» → { text, href }; ссылка внутри абзаца — на последние слова перед скобкой
 const LINK = /\s*\((https?:\/\/[^)\s]+|\/[^)\s]*|#[^)\s]*)\)/g
 function inline(s) {
-  s = decode(s)
+  s = tidy(decode(s))
   const links = []
   let m
   while ((m = LINK.exec(s))) links.push({ at: m.index, len: m[0].length, href: rel(m[1]) })
@@ -34,6 +36,88 @@ const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, 
 const DROP_H2 = /^(Сотрудничество с нами|Заказать исследование|Почему выбирают нас\?|Наши партнеры)$/
 const out = {}
 const out_date = {}
+
+// ---- Структура, потерянная при архивации: списки, регламенты из старых аккордеонов, пункты «1. 2. 3.» и «— …».
+const text = (b) => (b?.t === 'p' ? b.html.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').trim() : null)
+const ORDER = /^Заказать испытание/
+const collapse = (b) => b?.t === 'p' && b.html.match(/^<a href="#collapse-[^"]*">(.*)<\/a>$/)?.[1]
+const POLICY_ROWS = ['Персональные данные', 'Правовые основания', 'Виды обработки персональных данных']
+function structure(src) {
+  const res = []
+  let i = 0
+  const pairs = (isMark) => { // «текст», «служебная строка», «текст», «служебная строка»… → пункты
+    const items = []
+    let j = i
+    while (text(src[j]) && !isMark(text(src[j])) && text(src[j + 1]) && isMark(text(src[j + 1]))) { items.push(src[j].html.trim()); j += 2 }
+    return items.length > 1 ? { items, next: j } : null
+  }
+  const run = (ok) => { let j = i; while (j < src.length && text(src[j]) !== null && ok(text(src[j]), j)) j++; return j }
+  while (i < src.length) {
+    const b = src[i]
+    let r
+    if (b.t !== 'p') { res.push(b); i++; continue }
+    if ((r = pairs((x) => ORDER.test(x)))) { res.push({ t: 'ul', items: r.items }); i = r.next; continue }
+    if ((r = pairs((x) => /^\d\d$/.test(x)))) { res.push({ t: 'ol', items: r.items }); i = r.next; continue }
+    if (collapse(b)) { // старый аккордеон: ссылка-заголовок + текст
+      const regs = [], laws = [], codes = []
+      while (collapse(src[i]) && src[i + 1]?.t === 'p' && !collapse(src[i + 1])) {
+        const name = collapse(src[i]), body = src[i + 1].html
+        if (/^[\d ,]+$/.test(text(src[i + 1]).slice(0, 60))) codes.push({ t: 'more', title: name, html: body })
+        else if (body.startsWith(name)) laws.push(body)
+        else regs.push({ name, html: body })
+        i += 2
+      }
+      if (collapse(src[i])) { res.push({ t: 'p', html: collapse(src[i]) }); i++ }
+      if (regs.length) res.push({ t: 'regs', items: regs })
+      if (laws.length) res.push({ t: 'ul', items: laws })
+      res.push(...codes)
+      continue
+    }
+    if (b.html.includes('\t') || /^Цель обработки\s/.test(text(b))) { // таблица «цель — данные — основания» из политики
+      const rows = [{ name: 'Цель обработки', items: [b.html.replace(/^Цель обработки\s+/, '')] }]
+      for (i++; src[i]?.t === 'p'; i++) POLICY_ROWS.includes(text(src[i])) ? rows.push({ name: text(src[i]), items: [] }) : rows.at(-1).items.push(src[i].html)
+      res.push({ t: 'dl', items: rows })
+      continue
+    }
+    let j = run((x) => /^— /.test(x))
+    if (j - i > 1) { res.push({ t: 'ul', items: src.slice(i, j).map((x) => x.html.replace(/^— /, '')) }); i = j; continue }
+    j = run((x) => /;$/.test(x))
+    if (j - i > 1) { if (text(src[j]) && /[.]$/.test(text(src[j])) && text(src[j]).length < 160) j++; res.push({ t: 'ul', items: src.slice(i, j).map((x) => x.html) }); i = j; continue }
+    if (/^1\. /.test(text(b))) { // нумерованные шаги; пояснения между ними — вложенным списком
+      const items = []
+      let k = i, n = 1
+      for (;;) {
+        const it = { html: src[k].html.replace(/^\d+\. /, ''), sub: [] }
+        let q = k + 1
+        while (q < k + 4 && text(src[q]) && !text(src[q]).startsWith(`${n + 1}. `)) it.sub.push(src[q++].html)
+        const more = text(src[q])?.startsWith(`${n + 1}. `)
+        if (!more) it.sub = []
+        items.push(it.html + (it.sub.length ? `<ul>${it.sub.map((x) => `<li>${x}</li>`).join('')}</ul>` : ''))
+        if (!more) { k++; break }
+        k = q; n++
+      }
+      if (items.length > 1) { res.push({ t: 'ol', items }); i = k; continue }
+    }
+    res.push(b)
+    i++
+  }
+  return res
+}
+const TR = { а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'e', ж: 'zh', з: 'z', и: 'i', й: 'i', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'h', ц: 'c', ч: 'ch', ш: 'sh', щ: 'sch', ъ: '', ы: 'y', ь: '', э: 'e', ю: 'yu', я: 'ya' }
+function finish(p) {
+  const used = {}
+  const blocks = structure(p.blocks)
+  for (const b of blocks) if (b.t === 'h2') { // якоря для оглавления
+    let id = [...b.text.toLowerCase()].map((c) => TR[c] ?? (/[a-z0-9]/.test(c) ? c : '-')).join('').replace(/-+/g, '-').slice(0, 48).replace(/^-|-$/g, '')
+    if (/^\d/.test(id)) id = 'p-' + id
+    used[id] = (used[id] || 0) + 1
+    b.id = used[id] > 1 ? `${id}-${used[id]}` : id
+  }
+  // под разделом «Стоимость …» — кнопка к форме (на старом сайте там была форма)
+  const c = blocks.findIndex((b) => b.t === 'h2' && /^Стоимость/.test(b.text))
+  if (c >= 0) { let e = c + 1; while (e < blocks.length && blocks[e].t !== 'h2') e++; blocks.splice(e, 0, { t: 'cta' }) }
+  p.blocks = blocks
+}
 for (const f of readdirSync(DIR).filter((f) => f.endsWith('.md'))) {
   const slug = f.replace(/\.md$/, '')
   const t = readFileSync(join(DIR, f), 'utf8')
@@ -76,12 +160,19 @@ for (const f of readdirSync(DIR).filter((f) => f.endsWith('.md'))) {
     if (d) out_date[slug] = d[1]
   }
   out[slug] = {
-    slug, h1, title: front(t, 'title').replace(/\s*-\s*ИЦ ООО «Тест Качества»$/, '').replace(/\s*-\s*[^-]*$/, (s) => (/Тест Качества/.test(s) ? '' : s)) || h1,
+    slug, h1, title: front(t, 'title').replace(/^ИЦ ООО «Тест Качества»\s*-\s*/, '').replace(/\s*-\s*ИЦ ООО «Тест Качества»$/, '').replace(/\s*-\s*[^-]*$/, (s) => (/Тест Качества/.test(s) ? '' : s)) || h1,
     desc: front(t, 'meta_description') || '', date: out_date[slug] || '', blocks,
   }
 }
 // страницы, появившиеся на живом сайте после архивной копии (мошенники, политика конфиденциальности)
 import { existsSync } from 'node:fs'
 if (existsSync('scripts/extra-pages.json')) Object.assign(out, JSON.parse(readFileSync('scripts/extra-pages.json', 'utf8')))
+for (const p of Object.values(out)) finish(p)
+// одинаковое описание у нескольких страниц: остаётся у раздела, остальным — первый абзац их собственного текста
+const byDesc = Object.groupBy(Object.values(out), (p) => p.desc)
+for (const g of Object.values(byDesc)) if (g.length > 1 && g[0].desc) {
+  g.sort((a, b) => a.slug.length - b.slug.length || a.slug.localeCompare(b.slug))
+  for (const p of g.slice(1)) { const own = p.blocks.map(text).find((x) => x && x.length > 40); if (own) { p.desc = own; p.ownDesc = true } }
+}
 writeFileSync('src/data/pages.json', JSON.stringify(out, null, 1))
 console.log('pages:', Object.keys(out).length, 'blocks:', Object.values(out).reduce((n, p) => n + p.blocks.length, 0))
