@@ -1,5 +1,5 @@
 <script setup>
-import { ref, shallowRef, computed, watch, onMounted, nextTick } from 'vue'
+import { ref, computed, watch, onMounted, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import PageHero from '../components/PageHero.vue'
 import ServiceGrid from '../components/ServiceGrid.vue'
@@ -12,6 +12,7 @@ import { buildIndex, findServices, queryWords } from '../lib/search.js'
 import { draft } from '../lib/draft.js'
 import { goToAnchor } from '../lib/anchor.js'
 import page from '../data/pages/services.json'
+import { texts, failed, loadTexts } from '../lib/searchTexts.js'
 import { site, services, extraServices } from '../data/site.js'
 // текст после карточек: блок «Что мы делаем?» и далее
 const i = page.blocks.findIndex((b) => b.t === 'h2')
@@ -22,9 +23,6 @@ const route = useRoute()
 const router = useRouter()
 const all = [...services, ...extraServices]
 // тексты услуг для поиска грузим, когда поиск понадобился; до этого и без сети ищем по названиям и подписям
-const texts = shallowRef(null)
-let loading = null
-const loadTexts = () => (loading ||= import('../data/search.json').then((m) => { texts.value = m.default }, () => { texts.value = {} }))
 const index = computed(() => buildIndex(all, texts.value || {}))
 const quick = ['Молоко', 'Мясо', 'Рыба', 'Зерно', 'Корма', 'БАД', 'Косметика', 'Сроки годности']
 const q = ref('')
@@ -34,13 +32,13 @@ const found = computed(() => result.value.list)
 const notes = computed(() => Object.fromEntries(found.value.map((f) => [f.service.slug, f.note])))
 const active = computed(() => q.value.trim().toLowerCase())
 const hasQuery = computed(() => queryWords(q.value).length > 0)
-const waiting = computed(() => hasQuery.value && !texts.value)
+const waiting = computed(() => hasQuery.value && !texts.value && !failed.value)
 const plural = (n) => (n % 10 === 1 && n % 100 !== 11 ? 'услуга' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'услуги' : 'услуг')
 const status = computed(() => {
   if (!hasQuery.value) return `Всего: ${all.length} ${plural(all.length)}`
   if (waiting.value) return 'Ищем…'
   const n = `${found.value.length} ${plural(found.value.length)}`
-  return result.value.partial ? `Целиком «${q.value.trim()}» не нашлось. По слову «${result.value.partial}»: ${n}` : `Найдено: ${n}`
+  return result.value.partial ? `По всей фразе совпадений нет. По слову «${result.value.partial}»: ${n}` : `Найдено: ${n}`
 })
 const form = ref(null)
 // на телефоне карточки ниже экрана — подводим поиск к шапке, чтобы результат был виден сразу
@@ -55,19 +53,24 @@ function pick(w) { q.value = active.value === w.toLowerCase() ? '' : w; reveal()
 function submit() { input.value?.blur(); reveal() }
 // ничего не нашлось — запрос уходит в форму, чтобы не набирать его второй раз
 function ask() {
-  if (!draft.message) draft.message = `Нужны испытания: ${q.value.trim()}`
+  if (!draft.message || draft.message === draft.asked) draft.message = draft.asked = `Нужны испытания: ${q.value.trim()}`
   goToAnchor('#zakaz')
 }
 function reset() { q.value = ''; input.value?.focus() }
 
 // запрос живёт в адресе (?q=…): ссылкой можно поделиться, «Назад» возвращает к результатам
-onMounted(() => { if (typeof route.query.q === 'string') q.value = route.query.q })
+const onPage = () => /^\/services\/?$/.test(route.path)
+const fromUrl = () => (typeof route.query.q === 'string' ? route.query.q : '')
 let timer = 0
+let written = '' // что записали в адрес сами: остальное — ссылка «Услуги» или «Назад», поле подстраиваем под адрес
+onMounted(() => { written = q.value = fromUrl() })
+watch(() => route.query.q, () => { if (onPage() && fromUrl() !== written) { clearTimeout(timer); written = q.value = fromUrl() } })
 watch(q, (v) => {
   if (v.trim()) loadTexts()
   clearTimeout(timer)
   timer = setTimeout(() => {
-    if (!/^\/services\/?$/.test(route.path)) return
+    if (!onPage()) return
+    written = v.trim()
     const { q: _, ...other } = route.query
     router.replace({ path: route.path, query: v.trim() ? { ...other, q: v.trim() } : other })
   }, 250)
@@ -92,7 +95,7 @@ watch(q, (v) => {
       <ServiceGrid v-if="found.length" :items="found.map((f) => f.service)" :notes="notes" />
       <div v-else-if="!waiting" class="find__empty">
         <h3>По запросу «{{ q.trim() }}» ничего не нашлось</h3>
-        <p>Попробуйте другое слово или спросите нас: подскажем, какие испытания нужны вашей продукции.</p>
+        <p>{{ failed ? 'Описания услуг не загрузились, поэтому искали только по названиям. Проверьте связь или спросите нас.' : 'Попробуйте другое слово или спросите нас: подскажем, какие испытания нужны вашей продукции.' }}</p>
         <div class="find__act">
           <button type="button" class="btn" @click="ask">Спросить в заявке</button>
           <button type="button" class="btn btn--ghost" @click="reset">Показать все услуги</button>

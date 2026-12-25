@@ -56,7 +56,9 @@ export const createApp = ViteSSG(
     base: import.meta.env.BASE_URL,
     scrollBehavior(to, from, saved) {
       if (saved) { renderAll(); return { ...saved, behavior: 'instant' } }
-      if (to.path === from.path && !to.hash) return false // смена фильтра в адресе не прокручивает страницу
+      if (!from.matched.length && !to.hash) return false // первая загрузка: посетитель мог уже начать листать
+      // та же страница: ссылка (логотип, «Услуги») ведёт наверх, а запись фильтра в адрес ничего не двигает
+      if (to.path === from.path && !to.hash) return to.fullPath !== from.fullPath && window.history.state?.replaced ? false : { top: 0 }
       if (to.hash) { goToAnchor(to.hash); return false }
       return { top: 0, behavior: 'instant' } // без плавной прокрутки: новая страница не должна «проезжать» снизу вверх
     },
@@ -72,4 +74,5 @@ export const createApp = ViteSSG(
       requestAnimationFrame(() => focusTarget(document.getElementById('main')))
     })
   },
+  { hydration: true }, // оживляем готовую разметку, а не рисуем страницу второй раз
 )

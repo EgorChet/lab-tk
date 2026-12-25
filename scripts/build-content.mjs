@@ -20,6 +20,13 @@ const TYPOS = [
   ['Технический Регламента о', 'Технический Регламент о'],
   ['парфюмерно-косметическую продукции', 'парфюмерно-косметическую продукцию'],
   ['ИЦ «Тест Качества проводит', 'ИЦ «Тест Качества» проводит'],
+  ['по разработке и осуществлении программ', 'по разработке и осуществлению программ'],
+  ['генно-инженерно-модифированных', 'генно-инженерно-модифицированных'],
+  ['фруктов, овощей грибов', 'фруктов, овощей, грибов'],
+  ['ISO /IEC', 'ISO/IEC'],
+  ['пищевых продуктов и оценка санитарно', 'пищевых продуктов и оценки санитарно'],
+  ['Методы и оборудования для', 'Методы и оборудование для'],
+  ['«Тест Качества» испытания продукции общепита устанавливается', '«Тест Качества» по испытанию продукции общепита устанавливается'],
 ]
 const fixTypos = (s) => TYPOS.reduce((t, [bad, good]) => t.replaceAll(bad, good), s)
 // сайт Евразийской экономической комиссии переехал: старые адреса отвечают ошибкой, страницы те же (проверено 25.12.2026)
@@ -207,12 +214,15 @@ write('news.json', ['beware-scammers', 'news1', 'news2', 'news3'].map((slug) => 
 
 // Поиск: строки из описания услуги. Общие абзацы («стоимость индивидуально», «оставьте заявку») об услуге не говорят.
 const lineOf = (html) => plain(html.replace(/<\/?(ul|li)>/g, ' '))
-const lines = (b) => (b.t === 'h2' || b.t === 'h3' ? [b.text] : b.html ? [plain(b.html)] : (b.items || []).map((it) => lineOf(typeof it === 'string' ? it : it.html || '')))
+const lines = (b) => (b.t === 'h2' || b.t === 'h3' ? [b.text] : b.html ? [plain(b.html)] : (b.items || []).map((it) => lineOf(typeof it === 'string' ? it : `${it.name || ''} ${it.html || ''}`)))
 const useful = (t) => t.length > 2 && !/^Стоимость|^Оставьте заявку/.test(t)
 // товары из «Области аккредитации»: раздел → услуги, в описании которых сам список не повторён
 const SECTIONS = { 'ispitaniya-produkcii': ['Раздел №1', 'Раздел №2'], 'issledovanie-pischevih-produktov': ['Раздел №1'], 'ekspertiza-kormov-kombikormov-kormovih-dobavok': ['Раздел №3'] }
 const area = out['licenzii-akkreditaciya'].blocks
 const accredited = (slug) => (SECTIONS[slug] || []).flatMap((name) => area[area.findIndex((x) => x.t === 'p' && x.html.startsWith(name)) + 1]?.items || []).map((t) => plain(t).replace(/;$/, ''))
+// общий перечень показателей со страницы «Услуги» («Как мы работаем?») — к «Испытаниям продукции»
+const sv = out.services.blocks
+const indicators = sv.slice(sv.findIndex((b) => b.t === 'h2' && /работаем/.test(b.text))).find((b) => b.t === 'ul').items.map((t) => plain(t).replace(/;$/, ''))
 const SERVICES = [...readFileSync('src/data/site.js', 'utf8').matchAll(/\{ slug: '([^']+)', name:/g)].map((m) => m[1])
-write('search.json', Object.fromEntries(SERVICES.map((slug) => [slug, out[slug].blocks.flatMap(lines).concat(accredited(slug)).filter(useful)])))
+write('search.json', Object.fromEntries(SERVICES.map((slug) => [slug, out[slug].blocks.flatMap(lines).concat(accredited(slug), slug === 'ispitaniya-produkcii' ? indicators : []).filter(useful)])))
 console.log('pages:', Object.keys(out).length, 'blocks:', Object.values(out).reduce((n, p) => n + p.blocks.length, 0), 'services in search:', SERVICES.length)
