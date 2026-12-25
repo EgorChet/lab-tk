@@ -35,10 +35,20 @@ const err = computed(() => {
 // в письме — название страницы человеческими словами, без технических меток
 const pageName = () => (props.source === 'home' ? 'Главная' : document.querySelector('h1')?.textContent.trim() || '')
 
+// фокус сам прокручивает не всегда: поле под липкой шапкой браузер считает видимым
+async function showInvalid() {
+  await focusInvalid(form.value)
+  const el = document.activeElement
+  if (!form.value?.contains(el)) return
+  const r = el.getBoundingClientRect()
+  const head = document.querySelector('header')?.getBoundingClientRect().bottom || 0
+  if (r.top < head + 32 || r.bottom > window.innerHeight - 32) el.scrollIntoView({ block: 'center' })
+}
+
 async function submit() {
   if (hp.value) return
   tried.value = true
-  if (err.value.phone || err.value.email || err.value.agree) { state.value = 'idle'; return focusInvalid(form.value) }
+  if (err.value.phone || err.value.email || err.value.agree) { state.value = 'idle'; return showInvalid() }
   state.value = 'sending'
   const payload = { name: name.value, phone: phone.value, email: email.value, message: message.value, service: service.value, source: props.source, page: location.href, attribution: attribution() }
   if (online) {
