@@ -22,7 +22,7 @@ const pageFn=(mob)=>{
  if(document.documentElement.scrollWidth>W+1){res.misc.push('page scrollWidth '+document.documentElement.scrollWidth+' > '+W)
   for(const e of document.querySelectorAll('body *')){const r=e.getBoundingClientRect();if(r.right>W+2&&vis(e)&&!e.closest('[aria-hidden=true]')&&getComputedStyle(e).position!=='fixed'){let anc=e.parentElement,clip=false;while(anc&&anc!==document.body){const o=getComputedStyle(anc).overflowX;if(o!=='visible'){clip=true;break}anc=anc.parentElement}if(!clip&&res.overflow.length<6)res.overflow.push(sel(e)+' right='+Math.round(r.right))}}}
  // tap targets
- for(const e of document.querySelectorAll('a[href],button,[role=button],input:not([type=hidden]),select,textarea,summary')){if(!vis(e))continue;const r=e.getBoundingClientRect();
+ for(const e of document.querySelectorAll('a[href],button,[role=button],input:not([type=hidden]),select,textarea,summary')){if(!vis(e))continue;const r=e.getBoundingClientRect();if(r.right<0)continue // «К содержимому» видна только в фокусе
   const inline=(e.matches('input[type=checkbox],input[type=radio]')&&e.closest('label'))||e.tagName==='A'&&getComputedStyle(e).display==='inline'&&e.closest('p,li,span,small,dd');
   if(mob&&!inline&&(r.height<43.5||r.width<43.5)&&res.tap.length<12)res.tap.push(sel(e)+' '+Math.round(r.width)+'x'+Math.round(r.height)+' "'+(e.textContent||e.getAttribute('aria-label')||'').trim().slice(0,20)+'"')}
  // tiny text + contrast
