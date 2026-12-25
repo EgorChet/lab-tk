@@ -5,15 +5,19 @@ import { ref, nextTick } from 'vue'
 export const lastLead = ref(null)
 
 const digits = (v) => String(v || '').replace(/\D/g, '')
-/** Мобильный без последней цифры: 10 цифр с 79 или 89. Российских кодов 79x и 89x нет, это «+7 9…» или «8 9…». */
-export const shortMobile = (v) => /^[78]9\d{8}$/.test(digits(v))
-export const validPhone = (v) => { const n = digits(v).length; return n >= 10 && n <= 15 && !shortMobile(v) }
+/** Не хватает одной цифры: 10 цифр, а начало уже +7, отдельная 7 или 8 («8 495…», «8(495)…») либо 79/89 подряд. */
+export const shortPhone = (v) => {
+  const s = String(v || '').trim(), d = digits(s)
+  return d.length === 10 && (/^\+\s*7/.test(s) || /^[78][\s(-]/.test(s) || /^[78]9/.test(d))
+}
+export const shortMobile = shortPhone // прежнее имя, его импортируют формы
+export const validPhone = (v) => { const n = digits(v).length; return n >= 10 && n <= 15 && !shortPhone(v) }
 export const validEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(v || '').trim())
 
 /** Российские номера приводим к виду +7 (900) 123-45-67, остальные не трогаем. */
 export function prettyPhone(v) {
   // неполный номер и зарубежный с кодом не на 7 оставляем как ввели
-  if (shortMobile(v) || /^\s*\+\s*[^7\s]/.test(String(v || ''))) return v
+  if (shortPhone(v) || /^\s*\+\s*[^7\s]/.test(String(v || ''))) return v
   let d = digits(v)
   if (d.length === 11 && /^[78]/.test(d)) d = d.slice(1)
   else if (!(d.length === 10 && !String(v).trim().startsWith('+'))) return v

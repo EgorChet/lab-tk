@@ -23,9 +23,21 @@ export function goToAnchor(hash) {
   step()
 }
 
-/** Клавиатура и скринридер продолжают с того места, куда перешли, а не с нажатой ссылки. */
+/** Клавиатура и скринридер продолжают с того места, куда перешли, а не с нажатой ссылки.
+ *  tabindex только на время перехода: если оставить его на <main>, нажатие на обычный текст переводит
+ *  фокус на весь блок, и следующий Tab бросает в начало страницы. */
 export function focusTarget(el) {
   if (!el) return
-  if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1')
+  if (!el.hasAttribute('tabindex')) {
+    el.setAttribute('tabindex', '-1')
+    const off = (e) => {
+      if (e.type === 'blur' && document.activeElement === el) return // ушли в другое окно, фокус ещё здесь
+      el.removeEventListener('blur', off)
+      document.removeEventListener('pointerdown', off, true)
+      el.removeAttribute('tabindex')
+    }
+    el.addEventListener('blur', off)
+    document.addEventListener('pointerdown', off, true)
+  }
   el.focus({ preventScroll: true })
 }
