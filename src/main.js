@@ -1,12 +1,13 @@
+import { h } from 'vue'
 import { ViteSSG } from 'vite-ssg'
 import { initAnalytics } from './lib/analytics.js'
-import { goToAnchor } from './lib/anchor.js'
+import { goToAnchor, focusTarget } from './lib/anchor.js'
 import App from './App.vue'
-import pages from './data/pages.json'
 import './styles/tokens.css'
 import './styles/main.css'
 import './styles/ds.css'
 
+// страницы со своей вёрсткой сами подключают свой текст
 const custom = {
   about: () => import('./pages/AboutPage.vue'),
   services: () => import('./pages/ServicesPage.vue'),
@@ -14,15 +15,21 @@ const custom = {
   'licenzii-akkreditaciya': () => import('./pages/LicensesPage.vue'),
   news: () => import('./pages/NewsPage.vue'),
 }
-const Doc = () => import('./pages/DocPage.vue')
-
-const routes = [{ path: '/', component: () => import('./pages/HomePage.vue') }]
-for (const slug of Object.keys(pages)) {
-  if (slug === 'home') continue
-  routes.push(custom[slug] ? { path: `/${slug}`, component: custom[slug] } : { path: `/${slug}`, component: Doc, props: { slug } })
+// остальные — общий шаблон DocPage; текст грузится вместе с ним и только для открытой страницы
+const texts = import.meta.glob(['./data/pages/*.json', '!./data/pages/{home,about,services,contacts,licenzii-akkreditaciya,news}.json'], { import: 'default' })
+const docPage = (load) => async () => {
+  const [{ default: Doc }, page] = await Promise.all([import('./pages/DocPage.vue'), load()])
+  return { render: () => h(Doc, { page }) }
 }
-routes.push({ path: '/thanks', component: () => import('./pages/ThanksPage.vue'), meta: { noindex: true, noForm: true } })
-routes.push({ path: '/:pathMatch(.*)*', component: () => import('./pages/NotFoundPage.vue'), meta: { noForm: true } })
+
+// Адреса — со слэшем на конце, как в canonical и на GitHub Pages: без него сервер отвечает лишним редиректом.
+const routes = [
+  { path: '/', component: () => import('./pages/HomePage.vue') },
+  ...Object.entries(custom).map(([slug, component]) => ({ path: `/${slug}/`, component })),
+  ...Object.entries(texts).map(([file, load]) => ({ path: `/${file.match(/([^/]+)\.json$/)[1]}/`, component: docPage(load) })),
+  { path: '/thanks/', component: () => import('./pages/ThanksPage.vue'), meta: { noindex: true, noForm: true } },
+  { path: '/:pathMatch(.*)*', component: () => import('./pages/NotFoundPage.vue'), meta: { noForm: true } },
+]
 
 const reveal = {
   mounted(el, binding) {
@@ -44,7 +51,10 @@ export const createApp = ViteSSG(
     routes,
     base: import.meta.env.BASE_URL,
     scrollBehavior(to, from, saved) {
-      if (saved) return saved
+      if (saved) { // «Назад»: рисуем все секции сразу, иначе их высота ещё не известна и страница встаёт не туда
+        document.documentElement.classList.add('render-all')
+        return saved
+      }
       if (to.path === from.path && !to.hash) return false // смена фильтра в адресе не прокручивает страницу
       if (to.hash) { goToAnchor(to.hash); return false }
       return { top: 0 }
@@ -52,6 +62,12 @@ export const createApp = ViteSSG(
   },
   ({ app, router, isClient }) => {
     app.directive('reveal', reveal)
-    if (isClient) initAnalytics(router)
+    if (!isClient) return
+    initAnalytics(router)
+    // новая страница: фокус — в начало содержимого, чтобы Tab и скринридер не оставались в меню
+    router.afterEach((to, from, failure) => {
+      if (failure || !from.matched.length || to.path === from.path || to.hash) return
+      requestAnimationFrame(() => focusTarget(document.getElementById('main')))
+    })
   },
 )

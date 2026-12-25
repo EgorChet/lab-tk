@@ -30,7 +30,7 @@ async function copy() {
           <a class="btn" :href="lastLead.href">Открыть письмо</a>
           <button class="btn btn--ghost" type="button" @click="copy">{{ copied === 'ok' ? 'Скопировано' : 'Скопировать текст' }}</button>
         </template>
-        <router-link v-if="empty" class="btn" to="/contacts#zakaz">Заполнить форму</router-link>
+        <router-link v-if="empty" class="btn" to="/contacts/#zakaz">Заполнить форму</router-link>
         <a class="btn btn--ghost" :href="`tel:${site.phone.href}`">{{ site.phone.label }}</a>
       </div>
       <template v-if="!online && lastLead">

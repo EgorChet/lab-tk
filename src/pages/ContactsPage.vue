@@ -3,15 +3,14 @@ import PageHero from '../components/PageHero.vue'
 import CtaBand from '../components/CtaBand.vue'
 import Prose from '../components/Prose.vue'
 import { useSeo } from '../composables/useSeo.js'
-import { getPage } from '../lib/content.js'
+import page from '../data/pages/contacts.json'
 import { site } from '../data/site.js'
-const page = getPage('contacts')
 const i = page.blocks.findIndex((b) => b.t === 'h3')
 const how = page.blocks.slice(i)
 useSeo({ title: page.title, description: page.desc, path: '/contacts', crumbs: [{ name: 'Контакты', path: '/contacts' }] })
 </script>
 <template>
-  <PageHero title="Контакты" :crumbs="[{ name: 'Контакты', to: '/contacts' }]" />
+  <PageHero title="Контакты" :crumbs="[{ name: 'Контакты', to: '/contacts/' }]" />
   <section class="sec">
     <div class="container cgrid">
       <div class="ccard">

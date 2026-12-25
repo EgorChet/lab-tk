@@ -1,13 +1,33 @@
-// Превращает source/pages/*.md (контент, собранный из архива старого сайта) в src/data/pages.json.
+// Превращает source/pages/*.md (контент, собранный из архива старого сайта) в src/data/:
+//   pages/<slug>.json — текст одной страницы (браузер загружает только нужный),
+//   news.json — список новостей: заголовок и начало текста,
+//   search.json — строки для поиска услуги, подгружаются при первом запросе.
 // Текст не переписывается: только разбор на блоки (заголовки, абзацы, списки, ссылки) и отсев служебного (хлебные крошки, формы, повторяющийся блок «Сотрудничество»).
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 const DIR = 'source/pages'
 const decode = (s) => s.replace(/&amp;#(\d+);/g, '&#$1;').replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n)).replace(/&hellip;/g, '…').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&laquo;/g, '«').replace(/&raquo;/g, '»').replace(/&ndash;/g, '–').replace(/&mdash;/g, '—').replace(/\s+/g, ' ').trim()
 // только пробелы вокруг знаков и мягкие переносы из старой вёрстки — слова не меняются
-const tidy = (s) => s.replace(/\u00ad/g, '').replace(/([^\s–—-]) +([.,;:])(?=\s|$|[А-ЯЁ])/g, '$1$2').replace(/\( +/g, '(')
-const rel = (u) => u.replace(/^https?:\/\/lab-tk\.ru/, '') || '/'
+const tidy = (s) => fixTypos(s.replace(/\u00ad/g, '').replace(/([^\s–—-]) +([.,;:])(?=\s|$|[А-ЯЁ])/g, '$1$2').replace(/\( +/g, '('))
+// явные опечатки старого сайта; смысл и формулировки не трогаем
+const TYPOS = [
+  ['продукции общепива', 'продукции общепита'],
+  ['III-IY', 'III–IV'], // латинская Y вместо V
+  ['В2, ВЗ, В4', 'В2, В3, В4'], // буква З вместо цифры 3
+  ['В6,С', 'В6, С'],
+  ['№6:Технический', '№6: Технический'],
+  ['Технический Регламента о', 'Технический Регламент о'],
+  ['парфюмерно-косметическую продукции', 'парфюмерно-косметическую продукцию'],
+  ['ИЦ «Тест Качества проводит', 'ИЦ «Тест Качества» проводит'],
+]
+const fixTypos = (s) => TYPOS.reduce((t, [bad, good]) => t.replaceAll(bad, good), s)
+// сайт Евразийской экономической комиссии переехал: старые адреса отвечают ошибкой, страницы те же (проверено 25.12.2026)
+const EEC = 'https://eec.eaeunion.org/comission/department'
+const moved = (u) => u
+  .replace(/^http:\/\/www\.eurasiancommission\.org\/ru\/act\/texnreg\/deptexreg\/tr\/Pages\/(\w+)\.aspx$/, `${EEC}/deptexreg/tr/$1.php`)
+  .replace(/^http:\/\/www\.eurasiancommission\.org\/ru\/act\/trade\/catr\/ett\/Pages\/default\.aspx$/, `${EEC}/catr/ett/`)
+const rel = (u) => moved(u).replace(/^https?:\/\/lab-tk\.ru/, '') || '/'
 const front = (t, k) => { const m = t.match(new RegExp(`^- ${k}: (.*)$`, 'm')); const v = m && m[1].trim(); return v && !v.startsWith('[MISSING') ? v : '' }
 
 // «текст (url)» → { text, href }; ссылка внутри абзаца — на последние слова перед скобкой
@@ -24,7 +44,7 @@ function inline(s) {
     const isEnd = l.at + l.len >= s.length
     if (isEnd && pos === 0) { out += `<a href="${l.href}">${esc(before)}</a>`; pos = l.at + l.len; continue }
     const words = before.split(' ')
-    const n = Math.min(2, words.length)
+    const n = Math.min(words.at(-3) === 'ТР' ? 3 : 2, words.length)
     out += esc(words.slice(0, -n).join(' ') + (words.length > n ? ' ' : '')) + `<a href="${l.href}">${esc(words.slice(-n).join(' '))}</a>`
     pos = l.at + l.len
   }
@@ -101,8 +121,10 @@ function structure(src) {
     res.push(b)
     i++
   }
-  return res
+  return res.map(numbered)
 }
+// «1. … 2. … 3. …» в маркированном списке — это нумерованный список (иначе и точка, и цифра)
+const numbered = (b) => (b.t === 'ul' && b.items.length > 1 && b.items.every((x, n) => x.startsWith(`${n + 1}. `)) ? { t: 'ol', items: b.items.map((x) => x.replace(/^\d+\. /, '')) } : b)
 const TR = { а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'e', ж: 'zh', з: 'z', и: 'i', й: 'i', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'h', ц: 'c', ч: 'ch', ш: 'sh', щ: 'sch', ъ: '', ы: 'y', ь: '', э: 'e', ю: 'yu', я: 'ya' }
 function finish(p) {
   const used = {}
@@ -132,7 +154,7 @@ for (const f of readdirSync(DIR).filter((f) => f.endsWith('.md'))) {
     let m
     if ((m = L.match(/^# (.+)/))) { if (!seenH1) { h1 = decode(m[1]); seenH1 = true } ; continue }
     if (!seenH1) continue
-    if ((m = L.match(/^## (.*)/))) { flush(); const h = decode(m[1]); skip = DROP_H2.test(h); if (!skip && h) blocks.push({ t: 'h2', text: h }); continue }
+    if ((m = L.match(/^## (.*)/))) { flush(); const h = fixTypos(decode(m[1])); skip = DROP_H2.test(h); if (!skip && h) blocks.push({ t: 'h2', text: h }); continue }
     if (skip) continue
     if ((m = L.match(/^### (.*)/))) { flush(); const h = decode(m[1]); if (h) blocks.push({ t: 'h3', text: h }); continue }
     if (/^- (Главная|Услуги|Новости|О компании|Контакты)?\s*(\(https?:\/\/lab-tk\.ru\/?\))?\s*$/.test(L) || /^- [^\n]{0,60}$/.test(L) && /^- (Главная|Услуги)/.test(L)) continue // хлебные крошки
@@ -161,11 +183,10 @@ for (const f of readdirSync(DIR).filter((f) => f.endsWith('.md'))) {
   }
   out[slug] = {
     slug, h1, title: front(t, 'title').replace(/^ИЦ ООО «Тест Качества»\s*-\s*/, '').replace(/\s*-\s*ИЦ ООО «Тест Качества»$/, '').replace(/\s*-\s*[^-]*$/, (s) => (/Тест Качества/.test(s) ? '' : s)) || h1,
-    desc: front(t, 'meta_description') || '', date: out_date[slug] || '', blocks,
+    desc: fixTypos(front(t, 'meta_description') || ''), date: out_date[slug] || '', blocks,
   }
 }
 // страницы, появившиеся на живом сайте после архивной копии (мошенники, политика конфиденциальности)
-import { existsSync } from 'node:fs'
 if (existsSync('scripts/extra-pages.json')) Object.assign(out, JSON.parse(readFileSync('scripts/extra-pages.json', 'utf8')))
 for (const p of Object.values(out)) finish(p)
 // одинаковое описание у нескольких страниц: остаётся у раздела, остальным — первый абзац их собственного текста
@@ -174,5 +195,24 @@ for (const g of Object.values(byDesc)) if (g.length > 1 && g[0].desc) {
   g.sort((a, b) => a.slug.length - b.slug.length || a.slug.localeCompare(b.slug))
   for (const p of g.slice(1)) { const own = p.blocks.map(text).find((x) => x && x.length > 40); if (own) { p.desc = own; p.ownDesc = true } }
 }
-writeFileSync('src/data/pages.json', JSON.stringify(out, null, 1))
-console.log('pages:', Object.keys(out).length, 'blocks:', Object.values(out).reduce((n, p) => n + p.blocks.length, 0))
+// ---- Файлы для сайта
+const plain = (html) => html.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim()
+const cut = (t) => (t.length > 220 ? t.slice(0, 220).replace(/[\s,.;:–—-]+\S*$/, '') + '…' : t)
+const write = (file, data) => writeFileSync(`src/data/${file}`, JSON.stringify(data, null, 1) + '\n')
+rmSync('src/data/pages', { recursive: true, force: true })
+mkdirSync('src/data/pages', { recursive: true })
+for (const [slug, p] of Object.entries(out)) write(`pages/${slug}.json`, p)
+
+write('news.json', ['beware-scammers', 'news1', 'news2', 'news3'].map((slug) => ({ slug, title: out[slug].h1, text: cut(plain(out[slug].blocks.find((b) => b.t === 'p')?.html || '')) })))
+
+// Поиск: строки из описания услуги. Общие абзацы («стоимость индивидуально», «оставьте заявку») об услуге не говорят.
+const lineOf = (html) => plain(html.replace(/<\/?(ul|li)>/g, ' '))
+const lines = (b) => (b.t === 'h2' || b.t === 'h3' ? [b.text] : b.html ? [plain(b.html)] : (b.items || []).map((it) => lineOf(typeof it === 'string' ? it : it.html || '')))
+const useful = (t) => t.length > 2 && !/^Стоимость|^Оставьте заявку/.test(t)
+// товары из «Области аккредитации»: раздел → услуги, в описании которых сам список не повторён
+const SECTIONS = { 'ispitaniya-produkcii': ['Раздел №1', 'Раздел №2'], 'issledovanie-pischevih-produktov': ['Раздел №1'], 'ekspertiza-kormov-kombikormov-kormovih-dobavok': ['Раздел №3'] }
+const area = out['licenzii-akkreditaciya'].blocks
+const accredited = (slug) => (SECTIONS[slug] || []).flatMap((name) => area[area.findIndex((x) => x.t === 'p' && x.html.startsWith(name)) + 1]?.items || []).map((t) => plain(t).replace(/;$/, ''))
+const SERVICES = [...readFileSync('src/data/site.js', 'utf8').matchAll(/\{ slug: '([^']+)', name:/g)].map((m) => m[1])
+write('search.json', Object.fromEntries(SERVICES.map((slug) => [slug, out[slug].blocks.flatMap(lines).concat(accredited(slug)).filter(useful)])))
+console.log('pages:', Object.keys(out).length, 'blocks:', Object.values(out).reduce((n, p) => n + p.blocks.length, 0), 'services in search:', SERVICES.length)

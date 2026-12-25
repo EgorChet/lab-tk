@@ -3,9 +3,8 @@ import PageHero from '../components/PageHero.vue'
 import CtaBand from '../components/CtaBand.vue'
 import Prose from '../components/Prose.vue'
 import { useSeo } from '../composables/useSeo.js'
-import { getPage } from '../lib/content.js'
+import page from '../data/pages/licenzii-akkreditaciya.json'
 import { img, site } from '../data/site.js'
-const page = getPage('licenzii-akkreditaciya')
 // разделы страницы — по заголовкам, а не по номерам блоков
 const part = (name) => {
   const i = page.blocks.findIndex((b) => b.t === 'h2' && b.text === name)
@@ -18,7 +17,7 @@ const rest = part('Разделы аккредитации')
 useSeo({ title: page.title, description: page.desc, path: '/licenzii-akkreditaciya', image: 'license-pathogen.webp', crumbs: [{ name: 'Лицензии и аккредитация', path: '/licenzii-akkreditaciya' }] })
 </script>
 <template>
-  <PageHero title="Лицензии и аккредитация" :lead="`${site.accreditation}. ${site.registry}.`" :crumbs="[{ name: 'Лицензии и аккредитация', to: '/licenzii-akkreditaciya' }]" />
+  <PageHero title="Лицензии и аккредитация" :lead="`${site.accreditation}. ${site.registry}.`" :crumbs="[{ name: 'Лицензии и аккредитация', to: '/licenzii-akkreditaciya/' }]" />
   <section class="sec">
     <div class="container lic">
       <div><h2>Лицензии</h2><Prose :blocks="head" /></div>

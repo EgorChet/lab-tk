@@ -6,7 +6,7 @@
 ```bash
 npm install
 npm run dev      # разработка
-npm run build    # контент (source → src/data/pages.json) + SSG + sitemap/robots/llms.txt
+npm run build    # контент (source → src/data/pages/<slug>.json) + SSG + sitemap/robots/llms.txt
 ```
 
 ## Переменные (GitHub → Settings → Variables)

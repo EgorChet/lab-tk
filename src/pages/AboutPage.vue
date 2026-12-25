@@ -3,14 +3,13 @@ import PageHero from '../components/PageHero.vue'
 import Prose from '../components/Prose.vue'
 import CtaBand from '../components/CtaBand.vue'
 import { useSeo } from '../composables/useSeo.js'
-import { getPage } from '../lib/content.js'
+import page from '../data/pages/about.json'
 import { img, facts, why } from '../data/site.js'
-const page = getPage('about')
 useSeo({ title: page.title, description: page.desc, path: '/about', crumbs: [{ name: 'О компании', path: '/about' }] })
 const fmt = (n) => n.toLocaleString('ru-RU').replace(/ /g, ' ')
 </script>
 <template>
-  <PageHero title="О компании" :lead="page.desc" :crumbs="[{ name: 'О компании', to: '/about' }]" />
+  <PageHero title="О компании" :lead="page.desc" :crumbs="[{ name: 'О компании', to: '/about/' }]" />
   <section class="sec">
     <div class="container about">
       <Prose :blocks="page.blocks" />

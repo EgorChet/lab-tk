@@ -33,7 +33,7 @@ export const services = [
   { slug: 'ispitaniya-zerna', name: 'Испытания зерна', text: 'Спектр испытаний для определения соответствия зерна установленным нормам', img: 's-zerno.webp' },
   { slug: 'slichitelnie-ispitaniya', name: 'Сличительные испытания', text: 'Проведение и оценка качества испытаний одинаковых объектов по одним и тем же показателям', img: 's-slichitelnye.webp' },
 ]
-export const extraServices = [{ slug: 'otbor-obrazcov-prob-produkcii', name: 'Отбор образцов (проб) продукции', text: 'Отбор и доставка образцов продукции в испытательный центр', img: 'about.webp' }]
+export const extraServices = [{ slug: 'otbor-obrazcov-prob-produkcii', name: 'Отбор образцов (проб) продукции', text: 'Отбор и доставка образцов продукции в испытательный центр', img: 'about.webp', imgW: 800 }]
 
 // Цифры — из счётчиков главной страницы старого сайта (значения data-to-value).
 export const facts = [
@@ -50,10 +50,4 @@ export const departments = ['Микробиологическая лаборат
 export const partners = [
   [1, 'Черкизово'], [2, 'Рублёвский'], [3, 'Фармстандарт'], [4, 'Вертекс'], [5, 'Nutricia'], [6, 'Азбука вкуса'],
   [7, 'Красногорсклексредства'], [9, 'Ближние Горки'], [10, 'Фили Бейкер'], [11, 'Arnebia'],
-]
-
-export const news = [
-  { slug: 'news1', date: '15.09.2022' },
-  { slug: 'news2', date: '15.09.2022' },
-  { slug: 'news3', date: '15.09.2022' },
 ]

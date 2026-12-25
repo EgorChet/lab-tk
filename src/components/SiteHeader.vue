@@ -10,7 +10,12 @@ const open = ref(false)
 const burger = ref(null)
 const dropOff = ref(false) // Escape прячет выпадающий список услуг, пока фокус или курсор не вернутся
 watch(() => route.fullPath, () => (open.value = false))
-watch(open, (v) => { if (typeof document !== 'undefined') { document.body.style.overflow = v ? 'hidden' : ''; document.documentElement.style.overflow = v ? 'hidden' : '' } })
+// пока меню открыто, страница под ним не листается и недоступна с клавиатуры
+watch(open, (v) => {
+  if (typeof document === 'undefined') return
+  document.body.style.overflow = document.documentElement.style.overflow = v ? 'hidden' : ''
+  document.querySelectorAll('.skip, #main, .ft, .sticky-bar').forEach((el) => { el.inert = v })
+}, { flush: 'sync' })
 async function close(focus) {
   if (!open.value) return
   open.value = false
@@ -26,10 +31,10 @@ onMounted(() => {
 })
 onBeforeUnmount(() => { document.removeEventListener('keydown', onKey); wide?.removeEventListener('change', onWide) })
 const nav = [
-  { to: '/about', label: 'О компании' },
-  { to: '/licenzii-akkreditaciya', label: 'Лицензии и аккредитация' },
-  { to: '/news', label: 'Новости' },
-  { to: '/contacts', label: 'Контакты' },
+  { to: '/about/', label: 'О компании' },
+  { to: '/licenzii-akkreditaciya/', label: 'Лицензии и аккредитация' },
+  { to: '/news/', label: 'Новости' },
+  { to: '/contacts/', label: 'Контакты' },
 ]
 </script>
 
@@ -39,10 +44,10 @@ const nav = [
       <router-link to="/" class="hd__logo" aria-label="Тест Качества — на главную"><img :src="img('logo.webp')" alt="Тест Качества — независимый испытательный центр" width="154" height="59" /></router-link>
       <nav class="hd__nav" aria-label="Основное меню">
         <div class="hd__drop" :class="{ 'is-off': dropOff }" @keydown.esc="dropOff = true" @mouseenter="dropOff = false" @focusin="dropOff = $event.target.classList.contains('hd__link') ? false : dropOff" @click="dropOff = true">
-          <router-link to="/services" class="hd__link">Услуги <svg width="10" height="6" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" /></svg></router-link>
+          <router-link to="/services/" class="hd__link">Услуги <svg width="10" height="6" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" /></svg></router-link>
           <div class="hd__menu">
-            <router-link v-for="s in services" :key="s.slug" :to="`/${s.slug}`">{{ s.name }}</router-link>
-            <router-link v-for="s in extraServices" :key="s.slug" :to="`/${s.slug}`">{{ s.name }}</router-link>
+            <router-link v-for="s in services" :key="s.slug" :to="`/${s.slug}/`">{{ s.name }}</router-link>
+            <router-link v-for="s in extraServices" :key="s.slug" :to="`/${s.slug}/`">{{ s.name }}</router-link>
           </div>
         </div>
         <router-link v-for="n in nav" :key="n.to" :to="n.to" class="hd__link">{{ n.label }}</router-link>
@@ -54,12 +59,14 @@ const nav = [
       <button ref="burger" class="hd__burger" type="button" :aria-expanded="open" aria-controls="menu" :aria-label="open ? 'Закрыть меню' : 'Меню'" @click="open = !open"><i /><i /><i /></button>
     </div>
     <nav v-show="open" id="menu" class="hd__panel" aria-label="Меню сайта" @click="$event.target.closest('a') && close()">
-      <router-link to="/services" class="hd__p-h">Услуги</router-link>
-      <router-link v-for="s in services" :key="s.slug" :to="`/${s.slug}`" class="hd__p-s">{{ s.name }}</router-link>
-      <router-link v-for="s in extraServices" :key="s.slug" :to="`/${s.slug}`" class="hd__p-s">{{ s.name }}</router-link>
+      <router-link to="/services/" class="hd__p-h">Услуги</router-link>
+      <router-link v-for="s in services" :key="s.slug" :to="`/${s.slug}/`" class="hd__p-s">{{ s.name }}</router-link>
+      <router-link v-for="s in extraServices" :key="s.slug" :to="`/${s.slug}/`" class="hd__p-s">{{ s.name }}</router-link>
       <router-link v-for="n in nav" :key="n.to" :to="n.to" class="hd__p-h">{{ n.label }}</router-link>
-      <a class="hd__phone hd__phone--m" :href="`tel:${site.phone.href}`">{{ site.phone.label }}</a>
-      <router-link class="btn" :to="order">Заказать исследование</router-link>
+      <div class="hd__p-act">
+        <a class="hd__phone hd__phone--m" :href="`tel:${site.phone.href}`">{{ site.phone.label }}</a>
+        <router-link class="btn" :to="order">Заказать исследование</router-link>
+      </div>
     </nav>
   </header>
 </template>

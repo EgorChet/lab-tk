@@ -1,32 +1,47 @@
 <script setup>
-import { ref, computed, watch, onMounted, nextTick } from 'vue'
+import { ref, shallowRef, computed, watch, onMounted, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import PageHero from '../components/PageHero.vue'
 import ServiceGrid from '../components/ServiceGrid.vue'
 import Prose from '../components/Prose.vue'
+import Steps from '../components/Steps.vue'
 import CtaBand from '../components/CtaBand.vue'
 import { useSeo } from '../composables/useSeo.js'
-import { getPage, clean } from '../lib/content.js'
-import { buildIndex, findServices } from '../lib/search.js'
+import { clean } from '../lib/content.js'
+import { buildIndex, findServices, queryWords } from '../lib/search.js'
+import { draft } from '../lib/draft.js'
+import { goToAnchor } from '../lib/anchor.js'
+import page from '../data/pages/services.json'
 import { site, services, extraServices } from '../data/site.js'
-const page = getPage('services')
 // текст после карточек: блок «Что мы делаем?» и далее
 const i = page.blocks.findIndex((b) => b.t === 'h2')
 const rest = clean(page.blocks.slice(i))
-useSeo({ title: 'Услуги испытательного центра', description: page.desc, path: '/services', crumbs: [{ name: 'Услуги', path: '/services' }] })
+useSeo({ title: 'Услуги испытательного центра', description: page.desc, path: '/services/', crumbs: [{ name: 'Услуги', path: '/services/' }] })
 
 const route = useRoute()
 const router = useRouter()
 const all = [...services, ...extraServices]
-const index = buildIndex(all, getPage)
+// тексты услуг для поиска грузим, когда поиск понадобился; до этого и без сети ищем по названиям и подписям
+const texts = shallowRef(null)
+let loading = null
+const loadTexts = () => (loading ||= import('../data/search.json').then((m) => { texts.value = m.default }, () => { texts.value = {} }))
+const index = computed(() => buildIndex(all, texts.value || {}))
 const quick = ['Молоко', 'Мясо', 'Рыба', 'Зерно', 'Корма', 'БАД', 'Косметика', 'Сроки годности']
 const q = ref('')
 const input = ref(null)
-const found = computed(() => findServices(index, q.value))
+const result = computed(() => findServices(index.value, q.value))
+const found = computed(() => result.value.list)
 const notes = computed(() => Object.fromEntries(found.value.map((f) => [f.service.slug, f.note])))
 const active = computed(() => q.value.trim().toLowerCase())
+const hasQuery = computed(() => queryWords(q.value).length > 0)
+const waiting = computed(() => hasQuery.value && !texts.value)
 const plural = (n) => (n % 10 === 1 && n % 100 !== 11 ? 'услуга' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'услуги' : 'услуг')
-const status = computed(() => (active.value ? `Найдено: ${found.value.length} ${plural(found.value.length)}` : `Всего: ${all.length} ${plural(all.length)}`))
+const status = computed(() => {
+  if (!hasQuery.value) return `Всего: ${all.length} ${plural(all.length)}`
+  if (waiting.value) return 'Ищем…'
+  const n = `${found.value.length} ${plural(found.value.length)}`
+  return result.value.partial ? `Целиком «${q.value.trim()}» не нашлось. По слову «${result.value.partial}»: ${n}` : `Найдено: ${n}`
+})
 const form = ref(null)
 // на телефоне карточки ниже экрана — подводим поиск к шапке, чтобы результат был виден сразу
 async function reveal() {
@@ -38,12 +53,18 @@ async function reveal() {
 }
 function pick(w) { q.value = active.value === w.toLowerCase() ? '' : w; reveal() }
 function submit() { input.value?.blur(); reveal() }
+// ничего не нашлось — запрос уходит в форму, чтобы не набирать его второй раз
+function ask() {
+  if (!draft.message) draft.message = `Нужны испытания: ${q.value.trim()}`
+  goToAnchor('#zakaz')
+}
 function reset() { q.value = ''; input.value?.focus() }
 
 // запрос живёт в адресе (?q=…): ссылкой можно поделиться, «Назад» возвращает к результатам
 onMounted(() => { if (typeof route.query.q === 'string') q.value = route.query.q })
 let timer = 0
 watch(q, (v) => {
+  if (v.trim()) loadTexts()
   clearTimeout(timer)
   timer = setTimeout(() => {
     if (!/^\/services\/?$/.test(route.path)) return
@@ -53,14 +74,14 @@ watch(q, (v) => {
 })
 </script>
 <template>
-  <PageHero title="Услуги" :lead="page.desc" :crumbs="[{ name: 'Услуги', to: '/services' }]" />
+  <PageHero title="Услуги" :lead="page.desc" :crumbs="[{ name: 'Услуги', to: '/services/' }]" />
   <section class="sec sec--find">
     <div class="container">
       <h2 class="sr">Список услуг</h2>
       <form ref="form" class="find" role="search" @submit.prevent="submit">
         <label class="find__l" for="find-q">Что нужно проверить?</label>
         <div class="find__f">
-          <input id="find-q" ref="input" v-model="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="Продукт или показатель" @keydown.esc.prevent="q = ''" />
+          <input id="find-q" ref="input" v-model="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="Продукт или показатель" @focus="loadTexts" @keydown.esc.prevent="q = ''" />
           <button v-if="q" type="button" class="find__x" aria-label="Очистить поиск" @click="reset"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg></button>
         </div>
         <div class="find__chips" role="group" aria-label="Частые запросы">
@@ -69,16 +90,18 @@ watch(q, (v) => {
         <p class="find__n" role="status">{{ status }}</p>
       </form>
       <ServiceGrid v-if="found.length" :items="found.map((f) => f.service)" :notes="notes" />
-      <div v-else class="find__empty">
+      <div v-else-if="!waiting" class="find__empty">
         <h3>По запросу «{{ q.trim() }}» ничего не нашлось</h3>
         <p>Попробуйте другое слово или спросите нас: подскажем, какие испытания нужны вашей продукции.</p>
         <div class="find__act">
-          <button type="button" class="btn" @click="reset">Показать все услуги</button>
+          <button type="button" class="btn" @click="ask">Спросить в заявке</button>
+          <button type="button" class="btn btn--ghost" @click="reset">Показать все услуги</button>
           <a class="btn btn--ghost" :href="`tel:${site.phone.href}`">{{ site.phone.label }}</a>
         </div>
       </div>
     </div>
   </section>
-  <section class="sec sec--soft"><div class="container narrow"><Prose :blocks="rest" /></div></section>
+  <section class="sec sec--soft"><div class="container"><h2 class="h2c">Как проходят испытания</h2><Steps /></div></section>
+  <section class="sec"><div class="container narrow"><Prose :blocks="rest" /></div></section>
   <CtaBand source="page:services" />
 </template>

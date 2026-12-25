@@ -74,11 +74,15 @@ export function attribution() {
   try { return JSON.parse(sessionStorage.getItem(ATTR_KEY) || '{}') } catch { return {} }
 }
 
+/** Источник визита словами — для менеджера, который читает заявку. Прямой заход не подписываем: сообщать нечего. */
 export function attributionLine() {
   const a = attribution()
-  const parts = [a.utm_source && `source=${a.utm_source}`, a.utm_medium && `medium=${a.utm_medium}`, a.utm_campaign && `campaign=${a.utm_campaign}`, a.utm_content && `content=${a.utm_content}`, a.utm_term && `term=${a.utm_term}`, a.yclid && 'yclid', a.landing && `landing=${a.landing}`].filter(Boolean)
-  return parts.join(' · ')
+  if (!a.utm_source || a.utm_source === 'direct') return ''
+  const name = { yandex: 'Яндекс', google: 'Google' }[a.utm_source] || a.utm_source
+  const how = { organic: `поиск ${name}`, referral: `сайт ${name}`, ai: `ИИ-помощник ${name}`, cpc: `реклама, ${name}` }[a.utm_medium] || [name, a.utm_medium].filter(Boolean).join(', ')
+  return [how, a.utm_campaign && `кампания «${a.utm_campaign}»`, a.utm_content && `объявление «${a.utm_content}»`, a.utm_term && `запрос «${a.utm_term}»`].filter(Boolean).join(', ')
 }
+
 export function initAnalytics(router) {
   captureAttribution()
   document.addEventListener(

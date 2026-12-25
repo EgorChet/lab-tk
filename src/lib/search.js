@@ -1,29 +1,22 @@
-import { plain } from './content.js'
-
 // Поиск услуги по словам клиента: «молоко» находит и «молочной», и «молока» — сравниваем начало слов.
 const norm = (s) => s.toLowerCase().replace(/ё/g, 'е')
 const words = (s) => norm(s).replace(/[а-я]+о-(?=\s)/g, ' ').split(/[^a-zа-я0-9]+/).filter(Boolean)
+const STOP = new Set(['на', 'из', 'по', 'от', 'до', 'не', 'для', 'или', 'под', 'при'])
+/** Значимые слова запроса: без предлогов и одиночных букв, иначе «а» находит почти все услуги. */
+export const queryWords = (s) => words(s).filter((w) => w.length > 1 && !STOP.has(w))
+
 const stem = (w) => (w.length <= 4 ? w : w.slice(0, Math.max(4, w.length - 2)))
 const stems = (w) => [...new Set([stem(w), ...(w.length === 4 ? [w.slice(0, 3)] : [])])]
-// короткие слова — строже: «вода» — это «воды», но не «водоснабжение», «кофе» — не «кофеин»
-const has = (list, w) => stems(w).some((s) => list.some((x) => x.startsWith(s) && (w.length > 4 || x.length <= w.length + (w.length < 4 ? 2 : 1))))
+// короткие слова — строже, только падежные окончания: «вода» — это «воды», но не «водоснабжение», «сыр» — не «сырьё»
+const ENDING = /^(а|я|у|ю|ы|и|е|о|ь|ой|ей|ом|ем|ов|ев|ам|ям|ах|ях|ами|ями)?$/
+// разные слова с одинаковым началом: «специи» — не «специалисты» и не «специфика»
+const LOOKALIKE = /^специ(ал|ф)/
+const like = (x, w, s) => x.startsWith(s) && (w.length > 4 || ENDING.test(x.slice(s.length))) && (!LOOKALIKE.test(x) || LOOKALIKE.test(w))
+const has = (list, w) => stems(w).some((s) => list.some((x) => like(x, w, s)))
 
-const lines = (b) => (b.t === 'h2' || b.t === 'h3' ? [b.text] : b.html ? [plain(b.html)] : (b.items || []).flatMap((it) => (typeof it === 'string' ? [plain(it)] : [plain(it.html || '')])))
-// общие абзацы («стоимость индивидуально», «оставьте заявку») и длинные рассуждения ничего не говорят об услуге
-const useful = (t) => t.length > 2 && !/^Стоимость|^Оставьте заявку/.test(t)
-
-// товары из «Области аккредитации»: раздел → услуги, в описании которых сам список не повторён
-const SECTIONS = { 'ispitaniya-produkcii': ['Раздел №1', 'Раздел №2'], 'issledovanie-pischevih-produktov': ['Раздел №1'], 'ekspertiza-kormov-kombikormov-kormovih-dobavok': ['Раздел №3'] }
-function accredited(slug, getPage) {
-  const b = getPage('licenzii-akkreditaciya').blocks
-  return (SECTIONS[slug] || []).flatMap((name) => b[b.findIndex((x) => x.t === 'p' && x.html.startsWith(name)) + 1]?.items || []).map((t) => plain(t).replace(/;$/, ''))
-}
-
-export function buildIndex(services, getPage) {
-  return services.map((s) => {
-    const body = (getPage(s.slug)?.blocks || []).flatMap(lines).concat(accredited(s.slug, getPage)).filter(useful)
-    return { s, name: words(s.name), text: words(s.text), body: body.map((t) => ({ t, w: words(t) })) }
-  })
+/** texts — src/data/search.json: { slug: [строки описания] }; пока файл не загружен, ищем по названиям и подписям */
+export function buildIndex(services, texts = {}) {
+  return services.map((s) => ({ s, name: words(s.name), text: words(s.text), body: (texts[s.slug] || []).map((t) => ({ t, w: words(t) })) }))
 }
 
 const short = (t, q) => {
@@ -33,11 +26,8 @@ const short = (t, q) => {
   return (from ? '…' : '') + t.slice(from, from + 110).replace(/\s+\S*$/, '') + '…'
 }
 
-/** → [{ service, note }]: сначала совпадения в названии, затем в подписи и в описании услуги */
-export function findServices(index, query) {
-  const q = words(query)
-  if (!q.length) return index.map((x) => ({ service: x.s, note: '' }))
-  return index
+const match = (index, q) =>
+  index
     .map((x, i) => {
       if (q.every((w) => has(x.name, w))) return { service: x.s, note: '', rank: 0, i }
       if (q.every((w) => has([...x.name, ...x.text], w))) return { service: x.s, note: '', rank: 1, i }
@@ -46,4 +36,17 @@ export function findServices(index, query) {
     })
     .filter(Boolean)
     .sort((a, b) => a.rank - b.rank || a.i - b.i)
+
+/** → { list: [{ service, note }], partial }: сначала совпадения в названии, затем в подписи и в описании услуги.
+ *  partial — слово, по которому нашлось, если всего запроса целиком нет ни в одной услуге («корм для собак» → «корм»). */
+export function findServices(index, query) {
+  const q = queryWords(query)
+  if (!q.length) return { list: index.map((x) => ({ service: x.s, note: '' })), partial: '' }
+  const list = match(index, q)
+  if (list.length || q.length === 1) return { list, partial: '' }
+  for (const w of q) {
+    const some = match(index, [w])
+    if (some.length) return { list: some, partial: w }
+  }
+  return { list: [], partial: '' }
 }
