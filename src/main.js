@@ -45,25 +45,27 @@ const reveal = {
   getSSRProps: () => ({}),
 }
 
+// Секции ниже экрана рисуются лениво — это ускоряет первую загрузку, но их высота до отрисовки приблизительная.
+// С первым действием посетителя рисуем всё, чтобы прокрутка не прыгала, а «Назад» возвращал точно туда же.
+const renderAll = () => document.documentElement.classList.add('render-all')
+
 export const createApp = ViteSSG(
   App,
   {
     routes,
     base: import.meta.env.BASE_URL,
     scrollBehavior(to, from, saved) {
-      if (saved) { // «Назад»: рисуем все секции сразу, иначе их высота ещё не известна и страница встаёт не туда
-        document.documentElement.classList.add('render-all')
-        return saved
-      }
+      if (saved) { renderAll(); return { ...saved, behavior: 'instant' } }
       if (to.path === from.path && !to.hash) return false // смена фильтра в адресе не прокручивает страницу
       if (to.hash) { goToAnchor(to.hash); return false }
-      return { top: 0 }
+      return { top: 0, behavior: 'instant' } // без плавной прокрутки: новая страница не должна «проезжать» снизу вверх
     },
   },
   ({ app, router, isClient }) => {
     app.directive('reveal', reveal)
     if (!isClient) return
     initAnalytics(router)
+    for (const ev of ['scroll', 'pointerdown', 'touchstart', 'keydown']) window.addEventListener(ev, renderAll, { once: true, passive: true })
     // новая страница: фокус — в начало содержимого, чтобы Tab и скринридер не оставались в меню
     router.afterEach((to, from, failure) => {
       if (failure || !from.matched.length || to.path === from.path || to.hash) return
