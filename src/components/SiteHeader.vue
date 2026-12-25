@@ -13,7 +13,7 @@ watch(() => route.fullPath, () => (open.value = false))
 // пока меню открыто, страница под ним не листается и недоступна с клавиатуры
 watch(open, (v) => {
   if (typeof document === 'undefined') return
-  document.body.style.overflow = document.documentElement.style.overflow = v ? 'hidden' : ''
+  document.documentElement.style.overflow = v ? 'hidden' : '' // только у html: с overflow на body шапка перестаёт быть липкой и меню уезжает за экран
   document.querySelectorAll('.skip, #main, .ft, .sticky-bar').forEach((el) => { el.inert = v })
 }, { flush: 'sync' })
 async function close(focus) {

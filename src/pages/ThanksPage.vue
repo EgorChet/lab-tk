@@ -37,7 +37,7 @@ async function copy() {
         <p>Адрес для заявки: <a :href="`mailto:${site.email}`">{{ site.email }}</a></p>
         <pre class="thanks__text" tabindex="0">{{ lastLead.text }}</pre>
       </template>
-      <p role="status">{{ copied === 'fail' ? 'Не удалось скопировать — выделите текст вручную.' : '' }}</p>
+      <p role="status">{{ copied === 'fail' ? 'Не удалось скопировать — выделите текст вручную.' : copied === 'ok' ? 'Текст заявки скопирован.' : '' }}</p>
       <router-link to="/">На главную</router-link>
     </div>
   </section>

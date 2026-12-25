@@ -30,14 +30,14 @@ const clampTitle = (t, bare) => {
 }
 const clampDesc = (d, name) => {
   d = (d || '').trim()
-  if (d.length > 160) return d.slice(0, 157).replace(/\s+\S*$/, '') + '…'
+  if (d.length > 160) return d.slice(0, 157).replace(/\s+\S*$/, '').replace(/[\s.,;:–—-]+$/, '') + '…'
   if (d.length < 50 && name) return `${d.replace(/[.\s]+$/, '')}. ${name}.`
   return d
 }
 
 export function useSeo({ title, description, path = '/', image = 'og-cover.webp', noindex = false, crumbs = [], ld = [], type = 'website' }) {
   const isHome = path === '/'
-  const fullTitle0 = isHome ? title : `${title} — ${site.name}`
+  const fullTitle0 = isHome || title.includes(site.name) ? title : `${title} — ${site.name}`
   const fullTitle = clampTitle(fullTitle0, title)
   const url = abs(path)
   const og = image.startsWith('http') ? image : `${SITE_URL}/img/${image}`

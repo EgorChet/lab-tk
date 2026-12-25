@@ -17,6 +17,7 @@ const agree = ref(false)
 const hp = ref('')
 const state = ref('idle')
 const tried = ref(false)
+const hint = 'lead-hint'
 const online = !!site.formEndpoint
 const noscript = `<p class="lead__hint">Форме нужен JavaScript. Напишите нам на <a href="mailto:${site.email}">${site.email}</a> или позвоните: <a href="tel:${site.phone.href}">${site.phone.label}</a>.</p>`
 const options = [...services, ...extraServices].map((s) => s.name)
@@ -25,7 +26,7 @@ const err = computed(() => {
   if (!tried.value) return {}
   const p = phone.value.trim(), m = email.value.trim()
   return {
-    phone: p ? (validPhone(p) ? '' : 'Проверьте номер — нужно не меньше 10 цифр') : m ? '' : 'Укажите телефон или почту',
+    phone: p ? (validPhone(p) ? '' : 'Проверьте номер: нужно от 10 до 15 цифр') : m ? '' : 'Укажите телефон или почту',
     email: !m || validEmail(m) ? '' : 'Проверьте адрес почты',
     agree: agree.value ? '' : 'Нужно согласие на обработку данных',
   }
@@ -67,10 +68,10 @@ async function submit() {
     </label>
     <div class="lead__grid">
       <label><span>Имя</span><input v-model="name" type="text" autocomplete="name" placeholder="Введите имя" /></label>
-      <label><span>Телефон</span><input v-model="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+7 (___) ___-__-__" :aria-invalid="!!err.phone" @blur="phone = prettyPhone(phone)" /><em v-if="err.phone" class="field-err">{{ err.phone }}</em></label>
-      <label class="lead__wide"><span>Email</span><input v-model="email" type="email" autocomplete="email" inputmode="email" placeholder="name@company.ru" :aria-invalid="!!err.email" /><em v-if="err.email" class="field-err">{{ err.email }}</em></label>
+      <label><span>Телефон</span><input v-model="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+7 (___) ___-__-__" :aria-describedby="hint" :aria-invalid="!!err.phone" @blur="phone = prettyPhone(phone)" /><em v-if="err.phone" class="field-err">{{ err.phone }}</em></label>
+      <label class="lead__wide"><span>Email</span><input v-model="email" type="email" autocomplete="email" inputmode="email" placeholder="name@company.ru" :aria-describedby="hint" :aria-invalid="!!err.email" /><em v-if="err.email" class="field-err">{{ err.email }}</em></label>
     </div>
-    <p class="lead__hint">Достаточно телефона или почты.</p>
+    <p :id="hint" class="lead__hint">Достаточно телефона или почты.</p>
     <label><span>Сообщение</span><textarea v-model="message" rows="3" placeholder="Какая продукция и для чего нужен протокол" /></label>
     <label class="lead__consent"><input v-model="agree" type="checkbox" required :aria-invalid="!!err.agree" /><span>Даю согласие на обработку персональных данных в соответствии с <router-link to="/privacy-policy/">политикой конфиденциальности</router-link><em v-if="err.agree" class="field-err">{{ err.agree }}</em></span></label>
     <input v-model="hp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />

@@ -15,7 +15,7 @@ import { site, doc } from '../data/site.js'
     </li>
     <li>
       <h3>Образцы</h3>
-      <p>Привезите сами ({{ site.samplesHours.replace('. П', ', п') }}) или закажите отбор и доставку: Москва и область, в пределах МКАД от 2000 ₽.</p>
+      <p>Привезите сами ({{ site.samplesHours }}) или закажите отбор и доставку по Москве и области. Выезд специалиста в пределах МКАД — от 2000 ₽.</p>
       <router-link to="/otbor-obrazcov-prob-produkcii/">Условия отбора</router-link>
     </li>
     <li>
