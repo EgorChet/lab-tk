@@ -48,7 +48,7 @@ async function submit() {
     } catch { state.value = 'error'; return }
   } else {
     const row = (k, v) => (v ? `${k}: ${v}` : null)
-    const text = [`Заявка с сайта «${site.name}»`, '', row('Услуга', service.value), row('Имя', name.value), row('Телефон', phone.value), row('Email', email.value), row('Сообщение', message.value), '', row('Страница', pageName() === service.value ? '' : pageName()), row('Откуда пришли', attributionLine())].filter((x) => x !== null).join('\n')
+    const text = [`Заявка с сайта «${site.name}»`, '', row('Услуга', service.value), row('Имя', name.value), row('Телефон', phone.value), row('Email', email.value), row('Сообщение', message.value), '', row('Страница', pageName() === service.value ? '' : pageName()), row('Откуда пришли', attributionLine())].filter((x) => x !== null).join('\n').trim()
     const href = `mailto:${site.email}?subject=${encodeURIComponent(service.value ? `Заявка: ${service.value}` : 'Заявка с сайта')}&body=${encodeURIComponent(text)}`
     lastLead.value = { text, href }
     window.location.href = href
