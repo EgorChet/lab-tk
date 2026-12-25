@@ -4,7 +4,7 @@ import { useRouter } from 'vue-router'
 import { site, services, extraServices } from '../data/site.js'
 import { goal, attribution, attributionLine } from '../lib/analytics.js'
 import { draft } from '../lib/draft.js'
-import { lastLead, validPhone, validEmail, prettyPhone, focusInvalid } from '../lib/lead.js'
+import { lastLead, validPhone, shortMobile, validEmail, prettyPhone, focusInvalid } from '../lib/lead.js'
 
 const props = defineProps({ source: { type: String, default: 'site' }, service: { type: String, default: '' } })
 const router = useRouter()
@@ -26,7 +26,7 @@ const err = computed(() => {
   if (!tried.value) return {}
   const p = phone.value.trim(), m = email.value.trim()
   return {
-    phone: p ? (validPhone(p) ? '' : 'Проверьте номер: нужно от 10 до 15 цифр') : m ? '' : 'Укажите телефон или почту',
+    phone: p ? (validPhone(p) ? '' : shortMobile(p) ? 'Проверьте номер: не хватает одной цифры' : 'Проверьте номер: нужно от 10 до 15 цифр') : m ? '' : 'Укажите телефон или почту',
     email: !m || validEmail(m) ? '' : 'Проверьте адрес почты',
     agree: agree.value ? '' : 'Нужно согласие на обработку данных',
   }
